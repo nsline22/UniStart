@@ -41,30 +41,51 @@ object UiAnim {
      * not after the click is delivered, and springs back on release/cancel.
      * Returns false so the view keeps its normal click/ripple handling.
      */
+    private val pressAnimators = HashMap<View, ValueAnimator>()
+
     fun bindPress(view: View, target: View = view) {
         view.setOnTouchListener { _, event ->
             if (!view.isEnabled) return@setOnTouchListener false
             when (event.actionMasked) {
                 android.view.MotionEvent.ACTION_DOWN -> {
-                    target.animate().cancel()
-                    target.animate()
-                        .scaleX(0.92f).scaleY(0.92f)
-                        .setDuration(60)
-                        .setInterpolator(DecelerateInterpolator())
-                        .start()
+                    animatePress(target, 0.94f, 0.82f, 70, DecelerateInterpolator())
                 }
                 android.view.MotionEvent.ACTION_UP,
                 android.view.MotionEvent.ACTION_CANCEL -> {
-                    target.animate().cancel()
-                    target.animate()
-                        .scaleX(1f).scaleY(1f)
-                        .setDuration(260)
-                        .setInterpolator(OvershootInterpolator(3.2f))
-                        .start()
+                    animatePress(target, 1f, 1f, 260, OvershootInterpolator(2.6f))
                 }
             }
             false
         }
+    }
+
+    private fun animatePress(
+        target: View,
+        toScale: Float,
+        toAlpha: Float,
+        duration: Long,
+        interpolator: android.animation.TimeInterpolator
+    ) {
+        pressAnimators.remove(target)?.cancel()
+        val fromScale = target.scaleX
+        val fromAlpha = target.alpha
+        val animator = ValueAnimator.ofFloat(0f, 1f)
+        animator.duration = duration
+        animator.interpolator = interpolator
+        animator.addUpdateListener {
+            val fraction = (it.animatedValue as Float).coerceIn(-0.2f, 1.2f)
+            val scale = fromScale + (toScale - fromScale) * fraction
+            target.scaleX = scale
+            target.scaleY = scale
+            target.alpha = (fromAlpha + (toAlpha - fromAlpha) * fraction).coerceIn(0f, 1f)
+        }
+        animator.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                if (pressAnimators[target] === animator) pressAnimators.remove(target)
+            }
+        })
+        pressAnimators[target] = animator
+        animator.start()
     }
 
     /** Cross-fade + tiny vertical slide whenever a status value changes. */

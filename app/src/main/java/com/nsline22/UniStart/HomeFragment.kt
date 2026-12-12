@@ -84,12 +84,13 @@ class HomeFragment : Fragment(), AnimatedTab {
     private fun setupButtons() {
         UiAnim.bindPress(binding.connectButton)
         UiAnim.bindPress(binding.buttonU)
-        UiAnim.bindPress(binding.ignitionContainer, binding.rowIgnitionStarter)
-        UiAnim.bindPress(binding.starterContainer, binding.rowIgnitionStarter)
-        UiAnim.bindPress(binding.ledContainer, binding.rowLed)
-        UiAnim.bindPress(binding.ledChangeButton, binding.rowLed)
+        UiAnim.bindPress(binding.ignitionContainer)
+        UiAnim.bindPress(binding.starterContainer)
+        UiAnim.bindPress(binding.ledContainer)
+        UiAnim.bindPress(binding.ledChangeButton)
 
         binding.connectButton.setDebouncedClickListener(1200L) {
+            UiAnim.pressBounce(binding.connectButton)
             (activity as? MainActivity)?.toggleConnection()
         }
 
@@ -99,18 +100,22 @@ class HomeFragment : Fragment(), AnimatedTab {
         }
 
         binding.ignitionContainer.setOnClickListener {
+            UiAnim.pressBounce(binding.rowIgnitionStarter)
             (activity as? MainActivity)?.sendIgnition()
         }
 
         binding.starterContainer.setOnClickListener {
+            UiAnim.pressBounce(binding.rowIgnitionStarter)
             (activity as? MainActivity)?.sendStarter()
         }
 
         binding.ledContainer.setOnClickListener {
+            UiAnim.pressBounce(binding.rowLed)
             (activity as? MainActivity)?.toggleLed()
         }
 
         binding.ledChangeButton.setOnClickListener {
+            UiAnim.pressBounce(binding.rowLed)
             (activity as? MainActivity)?.toggleLed()
         }
     }
@@ -207,6 +212,7 @@ class HomeFragment : Fragment(), AnimatedTab {
     private fun indicatorDrawable(color: Int): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(color)
+        setStroke((2 * resources.displayMetrics.density).toInt(), android.graphics.Color.WHITE)
     }
 
     private fun startIndicatorPulse() {
