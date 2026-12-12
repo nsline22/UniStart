@@ -48,8 +48,8 @@ object UiAnim {
                 android.view.MotionEvent.ACTION_DOWN -> {
                     target.animate().cancel()
                     target.animate()
-                        .scaleX(0.95f).scaleY(0.95f)
-                        .setDuration(80)
+                        .scaleX(0.92f).scaleY(0.92f)
+                        .setDuration(60)
                         .setInterpolator(DecelerateInterpolator())
                         .start()
                 }
@@ -58,8 +58,8 @@ object UiAnim {
                     target.animate().cancel()
                     target.animate()
                         .scaleX(1f).scaleY(1f)
-                        .setDuration(230)
-                        .setInterpolator(OvershootInterpolator(2.2f))
+                        .setDuration(260)
+                        .setInterpolator(OvershootInterpolator(3.2f))
                         .start()
                 }
             }

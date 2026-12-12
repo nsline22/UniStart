@@ -207,7 +207,6 @@ class HomeFragment : Fragment(), AnimatedTab {
     private fun indicatorDrawable(color: Int): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(color)
-        setStroke((2 * resources.displayMetrics.density).toInt(), android.graphics.Color.WHITE)
     }
 
     private fun startIndicatorPulse() {
