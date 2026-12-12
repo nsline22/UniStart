@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Select Device"
+        android:textSize="22sp"
+        android:fontFamily="@font/poppins_semibold"
+        android:textColor="@color/us_title"
+        android:layout_marginBottom="32dp" />
+
+    <Spinner
+        android:id="@+id/deviceSpinner"
+        android:layout_width="270dp"
+        android:layout_height="52dp"
+        android:layout_marginBottom="24dp"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:background="@drawable/spinner_background"
+        android:popupBackground="@drawable/spinner_popup_background" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/refreshButton"
+        android:layout_width="170dp"
+        android:layout_height="52dp"
+        android:background="@drawable/bg_button_filled"
+        android:stateListAnimator="@null"
+        android:text="Refresh"
+        android:textAllCaps="false"
+        android:fontFamily="@font/poppins_medium"
+        android:textSize="15sp"
+        android:textColor="@color/us_on_primary"
+        android:layout_marginBottom="24dp"
+        android:drawableLeft="@drawable/ic_refresh"
+        android:drawablePadding="8dp"
+        android:drawableTint="@color/us_on_primary" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Choose the Bluetooth device you want to connect to. Device must be connected earlier in settings manually."
+        android:textSize="14sp"
+        android:textColor="@color/us_label"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp" />
+</LinearLayout>

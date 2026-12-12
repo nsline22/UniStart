@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===== UniStart brand palette (by the Sonya Kitkat reference) ===== -->
+    <color name="us_background">#23181C</color>
+    <color name="us_surface">#2E2327</color>
+    <color name="us_card">#39282E</color>
+    <color name="us_primary">#BF758E</color>
+    <color name="us_primary_soft">#C98BA0</color>
+    <color name="us_primary_bright">#E3B7C6</color>
+    <color name="us_on_primary">#2B1A21</color>
+    <color name="us_title">#E8C3D0</color>
+    <color name="us_label">#9B868D</color>
+    <color name="us_clock">#9F7F8A</color>
+    <color name="us_section">#B799A3</color>
+    <color name="us_divider">#473038</color>
+    <color name="us_divider_dark">#2A1E23</color>
+    <color name="us_nav_pill">#473038</color>
+    <color name="us_fuel_highlight">#3B2A34</color>
+    <color name="us_beta_bg">#473038</color>
+    <color name="us_beta_text">#D9A8B8</color>
+    <color name="us_led_dot">#C77DFF</color>
+    <color name="us_ripple">#33BF758E</color>
+    <color name="us_nav_inactive">#F2ECEE</color>
+
+    <color name="connected_color">#86C98E</color>
+    <color name="disconnected_color">#D9788A</color>
+    <color name="connecting_color">#E0A868</color>
+
+    <!-- ===== Legacy aliases kept so every existing reference stays valid ===== -->
+    <color name="material_dynamic_primary40">#A85F7B</color>
+    <color name="material_dynamic_primary50">#B46984</color>
+    <color name="material_dynamic_primary60">@color/us_primary_soft</color>
+    <color name="material_dynamic_primary70">@color/us_primary</color>
+    <color name="material_dynamic_primary80">@color/us_primary_bright</color>
+    <color name="material_dynamic_secondary60">@color/us_label</color>
+    <color name="material_dynamic_tertiary60">#8FBF95</color>
+    <color name="material_dynamic_neutral10">@color/us_background</color>
+    <color name="material_dynamic_neutral_variant10">@color/us_background</color>
+    <color name="material_dynamic_neutral_variant20">@color/us_surface</color>
+    <color name="material_dynamic_neutral_variant30">@color/us_card</color>
+
+    <color name="accent_purple">@color/us_primary</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="background_dark">@color/us_background</color>
+    <color name="snackbar_bg">@color/us_card</color>
+    <color name="snackbar_text">@color/us_primary_bright</color>
+    <color name="edittexthint_color">@color/us_label</color>
+    <color name="icolor">@color/us_primary</color>
+    <color name="dot_inactive">#5A464E</color>
+
+    <color name="background_dark_legacy">@color/us_background</color>
+    <color name="primary_legacy">@color/us_primary</color>
+    <color name="primary_variant_legacy">#A85F7B</color>
+    <color name="on_primary_legacy">@color/us_on_primary</color>
+    <color name="secondary_legacy">@color/us_primary_soft</color>
+    <color name="secondary_variant_legacy">#A85F7B</color>
+    <color name="on_secondary_legacy">@color/us_on_primary</color>
+</resources>
