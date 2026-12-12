@@ -9,8 +9,6 @@
         <item name="android:statusBarColor">?attr/usBackground</item>
         <item name="android:navigationBarColor">?attr/usSurface</item>
         <item name="android:textColorHighlight">?attr/usNavPill</item>
-
-        <item name="android:fontFamily">@font/poppins</item>
         <item name="app:fontFamily">@font/poppins</item>
         <item name="fontFamily">@font/poppins</item>
         <item name="android:textViewStyle">@style/Widget.UniStart.TextView</item>
@@ -157,14 +155,12 @@
 
     <!-- ============================ Typography ============================ -->
     <style name="Widget.UniStart.TextView" parent="android:Widget.Material.TextView">
-        <item name="android:fontFamily">@font/poppins</item>
         <item name="app:fontFamily">@font/poppins</item>
         <item name="android:textColor">?attr/usTitle</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Text.UniStart.Section" parent="">
-        <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="app:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textColor">?attr/usSection</item>
@@ -172,7 +168,6 @@
     </style>
 
     <style name="Text.UniStart.CardTitle" parent="">
-        <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="app:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textColor">?attr/usTitle</item>
@@ -180,7 +175,6 @@
     </style>
 
     <style name="Text.UniStart.CardSubtitle" parent="">
-        <item name="android:fontFamily">@font/poppins</item>
         <item name="app:fontFamily">@font/poppins</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">?attr/usLabel</item>
@@ -188,7 +182,6 @@
     </style>
 
     <style name="Text.UniStart.PillLabel" parent="">
-        <item name="android:fontFamily">@font/poppins</item>
         <item name="app:fontFamily">@font/poppins</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">?attr/usLabel</item>
@@ -196,7 +189,6 @@
     </style>
 
     <style name="Text.UniStart.PillValue" parent="">
-        <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="app:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textColor">?attr/usPrimarySoft</item>
@@ -204,7 +196,6 @@
     </style>
 
     <style name="Text.UniStart.NavLabel" parent="">
-        <item name="android:fontFamily">@font/poppins</item>
         <item name="app:fontFamily">@font/poppins</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">?attr/usNavInactive</item>
@@ -213,7 +204,6 @@
     </style>
 
     <style name="Text.UniStart.Beta" parent="">
-        <item name="android:fontFamily">@font/poppins_medium</item>
         <item name="app:fontFamily">@font/poppins_medium</item>
         <item name="android:textSize">9sp</item>
         <item name="android:textColor">?attr/usBetaText</item>
@@ -227,7 +217,6 @@
 
     <!-- ============================== Inputs ============================== -->
     <style name="EditTextStyle" parent="Widget.AppCompat.EditText">
-        <item name="android:fontFamily">@font/poppins</item>
         <item name="app:fontFamily">@font/poppins</item>
         <item name="android:background">@null</item>
         <item name="android:textColorHint">?attr/usLabel</item>
