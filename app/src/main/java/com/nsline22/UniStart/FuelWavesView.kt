@@ -77,9 +77,9 @@ class FuelWavesView @JvmOverloads constructor(
     }
 
     init {
-        wave1Paint.color = ColorUtils.setAlphaComponent(waveColor1, 92)
-        wave2Paint.color = ColorUtils.setAlphaComponent(waveColor2, 48)
-        linePaint.color = ColorUtils.setAlphaComponent(accentColor, 120)
+        wave1Paint.color = ColorUtils.setAlphaComponent(waveColor1, 72)
+        wave2Paint.color = ColorUtils.setAlphaComponent(waveColor2, 34)
+        linePaint.color = ColorUtils.setAlphaComponent(accentColor, 100)
     }
 
     fun setFuelLevel(percent: Int?) {

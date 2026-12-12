@@ -311,8 +311,7 @@
                             style="@style/Text.UniStart.PillLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/fuel_level"
-                            android:textColor="?attr/usTitle" />
+                            android:text="@string/fuel_level" />
 
                         <TextView
                             android:id="@+id/fuelLevel"
