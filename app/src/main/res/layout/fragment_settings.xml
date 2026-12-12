@@ -2,20 +2,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/us_background"
+    android:background="?attr/usBackground"
     android:orientation="vertical">
-
-    <!-- Logo -->
-    <ImageView
-        android:id="@+id/appLogo"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="14dp"
-        android:contentDescription="@string/app_name"
-        android:src="@drawable/logo_us" />
-
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/settingsScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -68,7 +58,7 @@
                         android:layout_marginEnd="18dp"
                         android:contentDescription="@string/device"
                         android:src="@drawable/ic_chip"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -96,13 +86,13 @@
                         android:layout_height="20dp"
                         android:contentDescription="@string/next"
                         android:src="@drawable/ic_chevron_right"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
                 </LinearLayout>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/us_divider_dark" />
+                    android:background="?attr/usDividerDark" />
 
                 <LinearLayout
                     android:id="@+id/pinInfoContainer"
@@ -125,7 +115,7 @@
                         android:layout_marginEnd="18dp"
                         android:contentDescription="@string/pin_code"
                         android:src="@drawable/ic_pin_tag"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -146,7 +136,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:letterSpacing="0.15"
-                            android:text="••••" />
+                            android:text="вЂўвЂўвЂўвЂў" />
                     </LinearLayout>
 
                     <ImageView
@@ -154,7 +144,7 @@
                         android:layout_height="20dp"
                         android:contentDescription="@string/next"
                         android:src="@drawable/ic_chevron_right"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -197,7 +187,7 @@
                         android:layout_marginEnd="18dp"
                         android:contentDescription="@string/change_pin"
                         android:src="@drawable/ic_pin_tag"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -224,13 +214,13 @@
                         android:layout_height="20dp"
                         android:contentDescription="@string/next"
                         android:src="@drawable/ic_chevron_right"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
                 </LinearLayout>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/us_divider_dark" />
+                    android:background="?attr/usDividerDark" />
 
                 <LinearLayout
                     android:id="@+id/syncTimeButton"
@@ -253,7 +243,7 @@
                         android:layout_marginEnd="18dp"
                         android:contentDescription="@string/sync_time"
                         android:src="@drawable/ic_sync_clock"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -280,13 +270,13 @@
                         android:layout_height="20dp"
                         android:contentDescription="@string/next"
                         android:src="@drawable/ic_chevron_right"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
                 </LinearLayout>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/us_divider_dark" />
+                    android:background="?attr/usDividerDark" />
 
                 <LinearLayout
                     android:id="@+id/configureStartupButton"
@@ -309,7 +299,7 @@
                         android:layout_marginEnd="18dp"
                         android:contentDescription="@string/configure_startup"
                         android:src="@drawable/ic_flag"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -324,24 +314,22 @@
                             android:text="@string/configure_startup" />
 
                         <LinearLayout
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                            android:orientation="vertical">
 
                             <TextView
                                 style="@style/Text.UniStart.CardSubtitle"
-                                android:layout_width="0dp"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
                                 android:text="@string/configure_startup_sub" />
 
                             <TextView
                                 style="@style/Text.UniStart.Beta"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
+                                android:layout_marginTop="5dp"
                                 android:text="@string/beta" />
                         </LinearLayout>
                     </LinearLayout>
@@ -352,13 +340,13 @@
                         android:layout_marginStart="8dp"
                         android:contentDescription="@string/next"
                         android:src="@drawable/ic_chevron_right"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
                 </LinearLayout>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/us_divider_dark" />
+                    android:background="?attr/usDividerDark" />
 
                 <LinearLayout
                     android:id="@+id/calibrateFuelButton"
@@ -381,7 +369,7 @@
                         android:layout_marginEnd="18dp"
                         android:contentDescription="@string/calibrate_fuel"
                         android:src="@drawable/ic_fuel_cal"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -423,7 +411,7 @@
                         android:layout_marginStart="8dp"
                         android:contentDescription="@string/next"
                         android:src="@drawable/ic_chevron_right"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -466,7 +454,7 @@
                         android:layout_marginEnd="18dp"
                         android:contentDescription="@string/list_cards"
                         android:src="@drawable/ic_cards"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -493,13 +481,13 @@
                         android:layout_height="20dp"
                         android:contentDescription="@string/next"
                         android:src="@drawable/ic_chevron_right"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
                 </LinearLayout>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/us_divider_dark" />
+                    android:background="?attr/usDividerDark" />
 
                 <LinearLayout
                     android:id="@+id/addCardButton"
@@ -522,7 +510,7 @@
                         android:layout_marginEnd="18dp"
                         android:contentDescription="@string/add_card"
                         android:src="@drawable/ic_add"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -549,7 +537,7 @@
                         android:layout_height="20dp"
                         android:contentDescription="@string/next"
                         android:src="@drawable/ic_chevron_right"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -592,7 +580,7 @@
                         android:layout_marginEnd="18dp"
                         android:contentDescription="@string/reset_settings"
                         android:src="@drawable/ic_reset"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -619,8 +607,137 @@
                         android:layout_height="20dp"
                         android:contentDescription="@string/next"
                         android:src="@drawable/ic_chevron_right"
-                        android:tint="@color/us_primary_bright" />
+                        android:tint="?attr/usPrimaryBright" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <!-- ===== Appearance ===== -->
+            <TextView
+                style="@style/Text.UniStart.Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="32dp"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="12dp"
+                android:text="@string/appearance" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginEnd="24dp"
+                android:background="@drawable/bg_card_group"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/themeStyleRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/ripple_row_top"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="72dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp">
+
+                    <ImageView
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:layout_marginEnd="18dp"
+                        android:contentDescription="@string/theme"
+                        android:src="@drawable/ic_palette"
+                        android:tint="?attr/usPrimaryBright" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Text.UniStart.CardTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/theme" />
+
+                        <TextView
+                            android:id="@+id/themeStyleSummary"
+                            style="@style/Text.UniStart.CardSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/theme_brand_summary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@string/next"
+                        android:src="@drawable/ic_chevron_right"
+                        android:tint="?attr/usPrimaryBright" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="?attr/usDividerDark" />
+
+                <LinearLayout
+                    android:id="@+id/wallpaperRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/ripple_row_bottom"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="72dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp">
+
+                    <ImageView
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:layout_marginEnd="18dp"
+                        android:contentDescription="@string/wallpaper_colors"
+                        android:src="@drawable/ic_wallpaper"
+                        android:tint="?attr/usPrimaryBright" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Text.UniStart.CardTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/wallpaper_colors" />
+
+                        <TextView
+                            android:id="@+id/wallpaperSummary"
+                            style="@style/Text.UniStart.CardSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/wallpaper_colors_sum" />
+                    </LinearLayout>
+
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/wallpaperSwitch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false" />
+                </LinearLayout>
+
             </LinearLayout>
 
             <!-- ===== About ===== -->
@@ -635,8 +752,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_medium"
-                    android:text="UniStart v4.5"
-                    android:textColor="@color/us_label"
+                    android:text="UniStart v4.6"
+                    android:textColor="?attr/usLabel"
                     android:textSize="12sp" />
 
                 <TextView
@@ -644,7 +761,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Developed by nsline22"
-                    android:textColor="@color/us_label"
+                    android:textColor="?attr/usLabel"
                     android:textSize="12sp" />
 
                 <TextView
@@ -655,15 +772,11 @@
                     android:autoLink="web"
                     android:linksClickable="true"
                     android:text="t.me/nsline22"
-                    android:textColorLink="@color/us_primary"
+                    android:textColorLink="?attr/usPrimary"
                     android:textSize="12sp" />
             </LinearLayout>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <include
-        android:id="@+id/bottomNav"
-        layout="@layout/view_bottom_nav" />
-
 </LinearLayout>
+

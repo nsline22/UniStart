@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">UniStart</string>
     <string name="select_device">Choose device</string>
+    <string name="refresh">Refresh</string>
+    <string name="back">BACK</string>
     <string name="connect">Connect</string>
     <string name="disconnect">Disconnect</string>
     <string name="enter_command">Enter a command…</string>
@@ -10,6 +12,13 @@
     <string name="settings_title">Settings</string>
     <string name="command_input_title">Поле ввода команд</string>
     <string name="command_input_summary">Показывать поле для ручного ввода команд</string>
+
+    <string name="welcome_title">Welcome to UniStart</string>
+    <string name="welcome_subtitle">Control your vehicle\'s onboard computer with ease</string>
+    <string name="select_device_hint">Choose the Bluetooth device you want to connect to. The device must be paired in system settings first.</string>
+    <string name="set_pin">Set PIN Code</string>
+    <string name="set_pin_hint">Enter the PIN code of your device</string>
+    <string name="pin">PIN</string>
 
     <string name="nav_home">Home</string>
     <string name="nav_logs">Logs</string>
@@ -48,4 +57,33 @@
     <string name="reset_settings">Reset Settings</string>
     <string name="reset_settings_sub">Factory reset device</string>
     <string name="about">About</string>
+
+    <!-- Theme / appearance -->
+    <string name="appearance">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="wallpaper_colors">Wallpaper colors</string>
+    <string name="choose_theme">Choose your theme</string>
+    <string name="choose_theme_sub">The app follows your system light/dark setting. Pick how it should look.</string>
+    <string name="theme_brand">UniStart</string>
+    <string name="theme_brand_summary">Signature rose &amp; plum palette, light and dark</string>
+    <string name="theme_material">Material</string>
+    <string name="theme_stock_summary">Blue accent on Android 7–11, Material You wallpaper colors on Android 12+</string>
+    <string name="theme_stock_summary_legacy">Blue accent · Material You requires Android 12+</string>
+    <string name="wallpaper_colors_sum">Material You accent from your wallpaper · Android 12+</string>
+    <string name="wallpaper_colors_blue">Using the stock blue accent</string>
+    <string name="wallpaper_colors_off">Wallpaper colors are off</string>
+    <string name="wallpaper_colors_material_only">Available in the Material theme</string>
+    <string name="material_you_unavailable">Material You wallpaper colors are only available on Android 12 and newer. The blue stock accent is used instead.</string>
+    <string name="appearance_system">Follow system</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="theme_brand_dialog">UniStart brand</string>
+    <string name="theme_material_dialog">Material (stock)</string>
+    <string name="theme_requires_12">Android 12+ only</string>
+    <string name="theme_changed">Theme updated</string>
+
+    <!-- Settings dialogs -->
+    <string name="select_option">Select an option</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
 </resources>

@@ -6,10 +6,8 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
-import android.os.*
-import androidx.core.content.ContextCompat
 import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.Fragment
+import androidx.core.content.ContextCompat
 import androidx.viewpager2.widget.ViewPager2
 import com.nsline22.UniStart.databinding.ActivityOnboardingBinding
 
@@ -21,18 +19,18 @@ class OnboardingActivity : AppCompatActivity() {
     private val dots = mutableListOf<View>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            setTheme(R.style.Theme_Nsline22_Legacy)
-        }
-
+        ThemeManager.applyTheme(this)
         super.onCreate(savedInstanceState)
+
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        ThemeManager.applySystemBars(this)
 
         sharedPreferences = getSharedPreferences("UniStartPrefs", MODE_PRIVATE)
 
         if (sharedPreferences.getBoolean("onboarding_complete", false)) {
             startActivity(Intent(this, MainActivity::class.java))
+            overridePendingTransition(R.anim.us_fade_in, R.anim.us_fade_out)
             finish()
             return
         }
@@ -53,6 +51,7 @@ class OnboardingActivity : AppCompatActivity() {
                 super.onPageSelected(position)
                 updateDots(position)
                 updateButtonVisibility()
+                if (position != 2) hideKeyboard()
             }
         })
     }
@@ -65,16 +64,10 @@ class OnboardingActivity : AppCompatActivity() {
             val dot = View(this)
             val size = resources.getDimensionPixelSize(R.dimen.dot_size)
             val margin = resources.getDimensionPixelSize(R.dimen.dot_margin)
-
-            val layoutParams = LinearLayout.LayoutParams(size, size)
-            layoutParams.setMargins(margin, 0, margin, 0)
-            dot.layoutParams = layoutParams
-
-            val background = GradientDrawable()
-            background.shape = GradientDrawable.OVAL
-            background.setColor(getDotColor(i == 0))
-
-            dot.background = background
+            dot.layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                setMargins(margin, 0, margin, 0)
+            }
+            dot.background = dotDrawable(i == 0)
             binding.dotsContainer.addView(dot)
             dots.add(dot)
         }
@@ -83,12 +76,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun updateDots(currentPosition: Int) {
         dots.forEachIndexed { index, dot ->
             val isActive = index == currentPosition
-
-            val background = GradientDrawable()
-            background.shape = GradientDrawable.OVAL
-            background.setColor(getDotColor(isActive))
-            dot.background = background
-
+            dot.background = dotDrawable(isActive)
             dot.animate()
                 .scaleX(if (isActive) 1.35f else 1f)
                 .scaleY(if (isActive) 1.35f else 1f)
@@ -98,16 +86,19 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
-    private fun getDotColor(isActive: Boolean): Int {
-        return if (isActive) {
-            ContextCompat.getColor(this, R.color.accent_purple)
-        } else {
-            ContextCompat.getColor(this, R.color.dot_inactive)
-        }
+    private fun dotDrawable(isActive: Boolean): GradientDrawable = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(
+            ThemeColors.color(
+                this@OnboardingActivity,
+                if (isActive) R.attr.usPrimary else R.attr.usDivider
+            )
+        )
     }
 
     private fun setupListeners() {
         binding.nextButton.setOnClickListener {
+            UiAnim.pressBounce(binding.nextButton)
             val currentItem = binding.viewPager.currentItem
             if (currentItem < viewPagerAdapter.itemCount - 1) {
                 binding.viewPager.currentItem = currentItem + 1
@@ -118,9 +109,7 @@ class OnboardingActivity : AppCompatActivity() {
 
         binding.backButton.setOnClickListener {
             val currentItem = binding.viewPager.currentItem
-            if (currentItem > 0) {
-                binding.viewPager.currentItem = currentItem - 1
-            }
+            if (currentItem > 0) binding.viewPager.currentItem = currentItem - 1
         }
     }
 
@@ -128,66 +117,51 @@ class OnboardingActivity : AppCompatActivity() {
         val currentItem = binding.viewPager.currentItem
         val totalItems = viewPagerAdapter.itemCount
 
-        if (currentItem == 0) {
-            binding.backButton.visibility = View.GONE
-        } else {
-            binding.backButton.visibility = View.VISIBLE
-        }
-
-        if (currentItem == totalItems - 1) {
-            binding.nextButton.text = "COMPLETE"
-        } else {
-            binding.nextButton.text = "NEXT"
-        }
+        binding.backButton.visibility = if (currentItem == 0) View.GONE else View.VISIBLE
+        binding.nextButton.text = if (currentItem == totalItems - 1) "COMPLETE" else "NEXT"
     }
 
     private fun completeOnboarding() {
         try {
-            // Получаем фрагмент выбора устройства (страница 1)
             val deviceFragment = supportFragmentManager.findFragmentByTag("f1") as? DeviceSelectionFragment
             val selectedDevice = deviceFragment?.getSelectedDevice()
-
-            // Проверяем, что устройство выбрано
             if (selectedDevice.isNullOrEmpty()) {
                 showError("Please select a Bluetooth device", 1)
                 return
             }
 
-            // Получаем фрагмент PIN (страница 2)
             val pinFragment = supportFragmentManager.findFragmentByTag("f2") as? PinSetupFragment
             val pinCode = pinFragment?.getPinCode() ?: ""
-
-            // Проверяем PIN
             if (pinCode.isEmpty()) {
                 showError("Please enter a PIN code", 2)
                 return
             }
-
             if (pinCode.length < 4) {
                 showError("PIN must be exactly 4 digits", 2)
                 return
             }
-
             if (!pinCode.all { it.isDigit() }) {
                 showError("PIN must contain only digits", 2)
                 return
             }
 
-            // Всё ок - сохраняем и переходим
+            val themeFragment = supportFragmentManager.findFragmentByTag("f3") as? ThemeSetupFragment
+            val style = themeFragment?.getSelectedStyle() ?: ThemeManager.STYLE_BRAND
+            val wallpaper = themeFragment?.isWallpaperEnabled() ?: false
+
             sharedPreferences.edit().apply {
                 putBoolean("onboarding_complete", true)
                 putString("device_pin", pinCode)
                 putString("selected_device", selectedDevice)
                 putBoolean("first_run_after_onboarding", true)
+                putString(ThemeManager.KEY_STYLE, style)
+                putBoolean(ThemeManager.KEY_WALLPAPER, wallpaper)
                 apply()
             }
-
-            android.util.Log.d("Onboarding", "Saved PIN: $pinCode, Device: $selectedDevice")
 
             startActivity(Intent(this, MainActivity::class.java))
             overridePendingTransition(R.anim.us_fade_in, R.anim.us_fade_out)
             finish()
-
         } catch (e: Exception) {
             android.util.Log.e("Onboarding", "Error completing onboarding", e)
             showError("Error completing setup. Please try again.", 2)
@@ -195,17 +169,28 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun showError(message: String, goToPage: Int) {
-        android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
+        showMessage(message)
         binding.viewPager.currentItem = goToPage
     }
 
-    private fun getCurrentFragment(): Fragment? {
-        return try {
-            val currentItem = binding.viewPager.currentItem
-            val fragmentTag = "f$currentItem"
-            supportFragmentManager.findFragmentByTag(fragmentTag)
-        } catch (e: Exception) {
-            null
+    private fun hideKeyboard() {
+        try {
+            val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            imm.hideSoftInputFromWindow(binding.viewPager.windowToken, 0)
+        } catch (_: Exception) {
         }
+    }
+
+    override fun onBackPressed() {
+        if (binding.viewPager.currentItem > 0) {
+            binding.viewPager.currentItem = binding.viewPager.currentItem - 1
+        } else {
+            super.onBackPressed()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ThemeManager.applySystemBars(this)
     }
 }

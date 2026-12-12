@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/us_background" />
-    <stroke android:width="1.5dp" android:color="@color/us_primary" />
+    <solid android:color="?attr/usBackground" />
+    <stroke android:width="1.5dp" android:color="?attr/usPrimary" />
     <corners android:radius="28dp" />
 </shape>

@@ -2,19 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/us_background"
     android:orientation="vertical">
-
-    <!-- Logo -->
-    <ImageView
-        android:id="@+id/appLogo"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="14dp"
-        android:contentDescription="@string/app_name"
-        android:src="@drawable/logo_us" />
-
     <!-- Log output panel -->
     <RelativeLayout
         android:id="@+id/logPanel"
@@ -48,7 +36,7 @@
                 android:maxLines="1000"
                 android:singleLine="false"
                 android:text=""
-                android:textColor="@color/us_primary_soft"
+                android:textColor="?attr/usPrimarySoft"
                 android:textSize="13sp"
                 android:typeface="monospace" />
         </ScrollView>
@@ -64,7 +52,7 @@
             android:contentDescription="@string/nav_logs"
             android:scaleType="centerInside"
             android:src="@drawable/ic_trash"
-            android:tint="@color/us_primary" />
+            android:tint="?attr/usPrimary" />
     </RelativeLayout>
 
     <!-- Command input pill -->
@@ -94,8 +82,8 @@
             android:maxLines="1"
             android:paddingStart="24dp"
             android:paddingEnd="12dp"
-            android:textColor="@color/us_title"
-            android:textColorHint="@color/us_label"
+            android:textColor="?attr/usTitle"
+            android:textColorHint="?attr/usLabel"
             android:textSize="16sp" />
 
         <FrameLayout
@@ -113,12 +101,8 @@
                 android:layout_gravity="center"
                 android:contentDescription="@string/next"
                 android:src="@drawable/ic_send"
-                android:tint="@color/us_on_primary" />
+                android:tint="?attr/usOnPrimary" />
         </FrameLayout>
     </LinearLayout>
-
-    <include
-        android:id="@+id/bottomNav"
-        layout="@layout/view_bottom_nav" />
-
 </LinearLayout>
+

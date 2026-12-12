@@ -1,5 +1,7 @@
 package com.nsline22.UniStart
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
 import android.view.View
@@ -9,9 +11,13 @@ import android.widget.ImageView
 import android.widget.TextView
 
 /**
- * Small animation helpers used across the redesigned screens.
+ * Shared motion language for every screen. Keeping all timings/curves here makes
+ * Home, Logs and Settings feel like one app instead of three different ones.
  */
 object UiAnim {
+
+    private val numberAnimators = HashMap<TextView, ValueAnimator>()
+    private val argb = ArgbEvaluator()
 
     /** Tactile press feedback: quick squash, springy release. */
     fun pressBounce(view: View) {
@@ -49,39 +55,96 @@ object UiAnim {
             .start()
     }
 
-    /** Gentle alpha-only crossfade for frequently updating values (clock). */
-    fun setTextCrossfade(view: TextView, newText: String) {
+    /** Gentle alpha/vertical crossfade for the clock (updates every second). */
+    fun setTextTicker(view: TextView, newText: String) {
         if (view.text.toString() == newText) return
         view.animate().cancel()
         view.animate()
             .alpha(0.25f)
-            .setDuration(90)
+            .translationY(-5f)
+            .setDuration(110)
             .withEndAction {
                 view.text = newText
-                view.animate().alpha(1f).setDuration(140).start()
+                view.translationY = 5f
+                view.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(190)
+                    .setInterpolator(DecelerateInterpolator())
+                    .start()
             }
             .start()
     }
 
-    /** Smoothly blends an ImageView tint between two colors. */
-    fun tintAnimated(view: ImageView, fromColor: Int, toColor: Int, duration: Long = 350) {
-        val animator = ValueAnimator.ofObject(ArgbEvaluator(), fromColor, toColor)
+    /** Alias kept for older call sites. */
+    fun setTextCrossfade(view: TextView, newText: String) = setTextTicker(view, newText)
+
+    /** Count-up animation for numeric values (fuel %, voltage, temperatures). */
+    fun animateNumber(
+        view: TextView,
+        from: Float,
+        to: Float,
+        duration: Long = 550,
+        formatter: (Float) -> String
+    ) {
+        numberAnimators.remove(view)?.cancel()
+        val animator = ValueAnimator.ofFloat(from, to)
+        animator.duration = duration
+        animator.interpolator = DecelerateInterpolator(1.7f)
+        animator.addUpdateListener { view.text = formatter(it.animatedValue as Float) }
+        animator.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                if (numberAnimators[view] === animator) numberAnimators.remove(view)
+            }
+        })
+        numberAnimators[view] = animator
+        animator.start()
+    }
+
+    fun cancelNumber(view: TextView) {
+        numberAnimators.remove(view)?.cancel()
+    }
+
+    /** Smoothly blends a tint between two colors. */
+    fun tintAnimated(view: ImageView, fromColor: Int, toColor: Int, duration: Long = 300) {
+        val animator = ValueAnimator.ofObject(argb, fromColor, toColor)
         animator.duration = duration
         animator.addUpdateListener { view.setColorFilter(it.animatedValue as Int) }
         animator.start()
     }
 
-    /** Staggered pop-in for a list of views (screen entrance). */
-    fun entrance(views: List<View>, startDelay: Long = 80, step: Long = 70) {
+    /** Staggered rise-in used whenever a tab becomes visible. */
+    fun entrance(views: List<View>, startDelay: Long = 60, step: Long = 55, fromY: Float = 24f) {
         views.forEachIndexed { index, view ->
+            view.animate().cancel()
             view.alpha = 0f
-            view.translationY = 26f
+            view.translationY = fromY
             view.animate()
                 .alpha(1f).translationY(0f)
                 .setStartDelay(startDelay + index * step)
-                .setDuration(380)
+                .setDuration(360)
                 .setInterpolator(DecelerateInterpolator(1.6f))
                 .start()
         }
     }
+
+    /** Soft scale pulse (e.g. the selected nav icon). */
+    fun pop(view: View) {
+        view.animate().cancel()
+        view.animate()
+            .scaleX(1.16f).scaleY(1.16f)
+            .setDuration(120)
+            .setInterpolator(DecelerateInterpolator())
+            .withEndAction {
+                view.animate()
+                    .scaleX(1f).scaleY(1f)
+                    .setDuration(240)
+                    .setInterpolator(OvershootInterpolator(2.4f))
+                    .start()
+            }
+            .start()
+    }
+
+    fun blend(from: Int, to: Int, fraction: Float): Int =
+        argb.evaluate(fraction.coerceIn(0f, 1f), from, to) as Int
 }

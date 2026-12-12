@@ -1,72 +1,78 @@
 package com.nsline22.UniStart
 
-import android.content.Intent
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
+import androidx.core.view.doOnLayout
 import com.nsline22.UniStart.databinding.ViewBottomNavBinding
+import kotlin.math.abs
 
 /**
- * Shared bottom navigation (Home / Logs / Settings) with animated active state
- * and cross-fade tab switching, matching the reference design.
+ * Bottom navigation with a single sliding pill. Because there is exactly one
+ * indicator whose position is interpolated from the pager offset, the old
+ * "two/three icons glow at once" bug is structurally impossible.
  */
-object BottomNav {
+class BottomNavController(
+    private val activity: AppCompatActivity,
+    private val nav: ViewBottomNavBinding,
+    private val onSelect: (Tab) -> Unit
+) {
 
-    enum class Tab { HOME, LOGS, SETTINGS }
-
-    fun bind(activity: AppCompatActivity, nav: ViewBottomNavBinding, active: Tab) {
-        setupItem(activity, nav.navHome, nav.navHomePill, nav.navHomeIcon, Tab.HOME, active)
-        setupItem(activity, nav.navLogs, nav.navLogsPill, nav.navLogsIcon, Tab.LOGS, active)
-        setupItem(activity, nav.navSettings, nav.navSettingsPill, nav.navSettingsIcon, Tab.SETTINGS, active)
+    enum class Tab(val index: Int, val titleRes: Int) {
+        LOGS(0, R.string.nav_logs),
+        HOME(1, R.string.nav_home),
+        SETTINGS(2, R.string.nav_settings)
     }
 
-    private fun setupItem(
-        activity: AppCompatActivity,
-        root: View,
-        pill: View,
-        icon: ImageView,
-        tab: Tab,
-        active: Tab
-    ) {
-        val isActive = tab == active
-        val tint = ContextCompat.getColor(
-            activity,
-            if (isActive) R.color.us_primary_bright else R.color.us_nav_inactive
-        )
-        icon.setColorFilter(tint)
-        pill.alpha = if (isActive) 1f else 0f
-        pill.scaleX = if (isActive) 1f else 0.5f
-        pill.scaleY = if (isActive) 1f else 0.5f
+    private val icons: List<ImageView> = listOf(nav.navLogsIcon, nav.navHomeIcon, nav.navSettingsIcon)
+    private val labels: List<TextView> = listOf(nav.navLogsLabel, nav.navHomeLabel, nav.navSettingsLabel)
+    private val items: List<View> = listOf(nav.navLogs, nav.navHome, nav.navSettings)
 
-        root.setOnClickListener {
-            if (tab == active) {
-                UiAnim.pressBounce(icon)
-                return@setOnClickListener
-            }
-            UiAnim.pressBounce(icon)
-            // Animate the pill in on the tapped item before switching.
-            pill.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180).start()
-            root.postDelayed({ navigate(activity, tab) }, 120)
+    private val activeColor by lazy { ThemeColors.color(activity, R.attr.usPrimaryBright) }
+    private val inactiveColor by lazy { ThemeColors.color(activity, R.attr.usNavInactive) }
+
+    fun bind(initial: Tab) {
+        nav.navLogs.setOnClickListener { select(Tab.LOGS) }
+        nav.navHome.setOnClickListener { select(Tab.HOME) }
+        nav.navSettings.setOnClickListener { select(Tab.SETTINGS) }
+        items.forEachIndexed { index, view ->
+            view.contentDescription = activity.getString(Tab.entries[index].titleRes)
+        }
+
+        nav.navItems.doOnLayout { setProgress(initial.index.toFloat()) }
+        setProgress(initial.index.toFloat())
+    }
+
+    private fun select(tab: Tab) {
+        nav.bottomNavRoot.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        UiAnim.pressBounce(icons[tab.index])
+        onSelect(tab)
+    }
+
+    /** Called from ViewPager2.onPageScrolled: progress = page + offset. */
+    fun setProgress(progress: Float) {
+        val width = nav.navItems.width.toFloat()
+        if (width <= 0f) return
+        val cell = width / 3f
+        val pillWidth = nav.navPill.width.toFloat().takeIf { it > 0f } ?: cell * 0.55f
+        nav.navPill.translationX = cell * progress + (cell - pillWidth) / 2f
+
+        icons.forEachIndexed { index, icon ->
+            val closeness = (1f - abs(progress - index)).coerceIn(0f, 1f)
+            icon.setColorFilter(UiAnim.blend(inactiveColor, activeColor, closeness))
+            icon.scaleX = 1f + closeness * 0.08f
+            icon.scaleY = 1f + closeness * 0.08f
+            labels[index].setTextColor(UiAnim.blend(inactiveColor, activeColor, closeness))
+            labels[index].alpha = 0.62f + closeness * 0.38f
+            items[index].isSelected = closeness > 0.5f
         }
     }
 
-    private fun navigate(activity: AppCompatActivity, tab: Tab) {
-        when (tab) {
-            Tab.HOME -> {
-                if (activity is MainActivity) return
-                activity.finish()
-                activity.overridePendingTransition(R.anim.us_fade_in, R.anim.us_fade_out)
-            }
-            Tab.LOGS, Tab.SETTINGS -> {
-                val target = if (tab == Tab.LOGS) LogActivity::class.java else SettingsActivity::class.java
-                val intent = Intent(activity, target)
-                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                activity.startActivity(intent)
-                activity.overridePendingTransition(R.anim.us_fade_in, R.anim.us_fade_out)
-                // Tabs replace each other; Home stays as the root of the stack.
-                if (activity !is MainActivity) activity.finish()
-            }
-        }
+    /** Snaps (with a small pop) after the pager settles on a page. */
+    fun onPageSelected(tab: Tab) {
+        setProgress(tab.index.toFloat())
+        UiAnim.pop(icons[tab.index])
     }
 }

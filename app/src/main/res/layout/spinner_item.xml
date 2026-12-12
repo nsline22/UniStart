@@ -5,5 +5,6 @@
     android:ellipsize="marquee"
     android:fontFamily="@font/poppins"
     android:singleLine="true"
-    android:textColor="@color/us_title"
+    android:textColor="?attr/usTitle"
     android:textSize="15sp" />
+

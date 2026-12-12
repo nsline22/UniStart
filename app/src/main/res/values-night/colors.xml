@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material / stock palette, dark variant. Used by Theme.UniStart.Stock,
+         and by Material You when wallpaper colors are enabled (the dynamic
+         overlay replaces the accent roles at runtime). -->
+    <color name="stock_primary">#81D4FA</color>
+    <color name="stock_on_primary">#00344A</color>
+    <color name="stock_primary_container">#004E6E</color>
+    <color name="stock_on_primary_container">#C4E7FF</color>
+
+    <color name="stock_secondary">#A9C8D8</color>
+    <color name="stock_on_secondary">#13323F</color>
+    <color name="stock_secondary_container">#2B4856</color>
+    <color name="stock_on_secondary_container">#C9E6F6</color>
+
+    <color name="stock_tertiary">#A7CDDD</color>
+    <color name="stock_on_tertiary">#0A3443</color>
+
+    <color name="stock_surface">#10171C</color>
+    <color name="stock_on_surface">#DEE3E6</color>
+    <color name="stock_surface_variant">#1F2A31</color>
+    <color name="stock_on_surface_variant">#BFC8CE</color>
+    <color name="stock_outline">#89939A</color>
+    <color name="stock_outline_variant">#3F494F</color>
+    <color name="stock_background">#10171C</color>
+    <color name="stock_error">#FFB4AB</color>
+    <color name="stock_on_error">#690005</color>
+
+    <color name="stock_glass">#E61A252D</color>
+    <color name="stock_glass_stroke">#4D4FC3F7</color>
+    <color name="stock_scrim">#99000000</color>
+    <color name="stock_connected">#81C784</color>
+    <color name="stock_disconnected">#F2B8B5</color>
+    <color name="stock_connecting">#FFB74D</color>
+    <color name="stock_ripple">#334FC3F7</color>
+    <color name="stock_ripple_neutral">#33FFFFFF</color>
+</resources>

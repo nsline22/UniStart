@@ -10,10 +10,10 @@ android {
 
     defaultConfig {
         applicationId = "com.nsline22.UniStart"
-        minSdk = 21
+        minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "4.5"
+        versionCode = 5
+        versionName = "4.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -48,6 +48,8 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.6.2")
     implementation("androidx.preference:preference-ktx:1.2.1")
     implementation(libs.androidx.preference)
+    implementation("androidx.viewpager2:viewpager2:1.1.0")
+    implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.7")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")

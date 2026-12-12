@@ -1,138 +1,135 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/bottomNavRoot"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:background="@color/us_surface"
-    android:paddingTop="12dp"
-    android:paddingBottom="14dp"
-    android:baselineAligned="false">
+    android:layout_height="76dp"
+    android:background="?attr/usSurface"
+    android:clipChildren="false">
 
-    <!-- Home -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/usDividerDark" />
+
+    <!-- Single sliding indicator: there is only one active tab at a time, so the
+         old "two icons glow" bug cannot happen anymore. -->
+    <View
+        android:id="@+id/navPill"
+        android:layout_width="64dp"
+        android:layout_height="36dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_nav_pill" />
+
     <LinearLayout
-        android:id="@+id/navHome"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:clickable="true"
-        android:focusable="true"
-        android:background="?attr/selectableItemBackgroundBorderless">
+        android:id="@+id/navItems"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingTop="8dp"
+        android:paddingBottom="6dp">
 
-        <FrameLayout
-            android:layout_width="64dp"
-            android:layout_height="36dp">
+        <!-- Logs -->
+        <LinearLayout
+            android:id="@+id/navLogs"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-            <View
-                android:id="@+id/navHomePill"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_nav_pill"
-                android:alpha="0" />
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="36dp">
 
-            <ImageView
-                android:id="@+id/navHomeIcon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_nav_home"
-                android:contentDescription="@string/nav_home"
-                android:tint="@color/us_nav_inactive" />
-        </FrameLayout>
+                <ImageView
+                    android:id="@+id/navLogsIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/nav_logs"
+                    android:src="@drawable/ic_nav_logs"
+                    android:tint="?attr/usNavInactive" />
+            </FrameLayout>
 
-        <TextView
-            android:id="@+id/navHomeLabel"
-            style="@style/Text.UniStart.NavLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:text="@string/nav_home" />
+            <TextView
+                android:id="@+id/navLogsLabel"
+                style="@style/Text.UniStart.NavLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/nav_logs" />
+        </LinearLayout>
+
+        <!-- Home (centered) -->
+        <LinearLayout
+            android:id="@+id/navHome"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="36dp">
+
+                <ImageView
+                    android:id="@+id/navHomeIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/nav_home"
+                    android:src="@drawable/ic_nav_home"
+                    android:tint="?attr/usNavInactive" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/navHomeLabel"
+                style="@style/Text.UniStart.NavLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/nav_home" />
+        </LinearLayout>
+
+        <!-- Settings -->
+        <LinearLayout
+            android:id="@+id/navSettings"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="36dp">
+
+                <ImageView
+                    android:id="@+id/navSettingsIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/nav_settings"
+                    android:src="@drawable/ic_nav_settings"
+                    android:tint="?attr/usNavInactive" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/navSettingsLabel"
+                style="@style/Text.UniStart.NavLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/nav_settings" />
+        </LinearLayout>
     </LinearLayout>
+</FrameLayout>
 
-    <!-- Logs -->
-    <LinearLayout
-        android:id="@+id/navLogs"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:clickable="true"
-        android:focusable="true"
-        android:background="?attr/selectableItemBackgroundBorderless">
-
-        <FrameLayout
-            android:layout_width="64dp"
-            android:layout_height="36dp">
-
-            <View
-                android:id="@+id/navLogsPill"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_nav_pill"
-                android:alpha="0" />
-
-            <ImageView
-                android:id="@+id/navLogsIcon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_nav_logs"
-                android:contentDescription="@string/nav_logs"
-                android:tint="@color/us_nav_inactive" />
-        </FrameLayout>
-
-        <TextView
-            android:id="@+id/navLogsLabel"
-            style="@style/Text.UniStart.NavLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:text="@string/nav_logs" />
-    </LinearLayout>
-
-    <!-- Settings -->
-    <LinearLayout
-        android:id="@+id/navSettings"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:clickable="true"
-        android:focusable="true"
-        android:background="?attr/selectableItemBackgroundBorderless">
-
-        <FrameLayout
-            android:layout_width="64dp"
-            android:layout_height="36dp">
-
-            <View
-                android:id="@+id/navSettingsPill"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_nav_pill"
-                android:alpha="0" />
-
-            <ImageView
-                android:id="@+id/navSettingsIcon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_nav_settings"
-                android:contentDescription="@string/nav_settings"
-                android:tint="@color/us_nav_inactive" />
-        </FrameLayout>
-
-        <TextView
-            android:id="@+id/navSettingsLabel"
-            style="@style/Text.UniStart.NavLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:text="@string/nav_settings" />
-    </LinearLayout>
-
-</LinearLayout>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Design tokens. Every layout and drawable references these attributes instead of
+        raw colors, so switching between the UniStart (brand) and Material/stock themes
+        re-skins the whole UI — including light/dark and Material You wallpaper colors.
+    -->
+    <attr name="usBackground" format="color" />
+    <attr name="usSurface" format="color" />
+    <attr name="usCard" format="color" />
+    <attr name="usDialogSurface" format="color" />
+
+    <attr name="usPrimary" format="color" />
+    <attr name="usPrimarySoft" format="color" />
+    <attr name="usPrimaryBright" format="color" />
+    <attr name="usOnPrimary" format="color" />
+
+    <attr name="usTitle" format="color" />
+    <attr name="usLabel" format="color" />
+    <attr name="usClock" format="color" />
+    <attr name="usSection" format="color" />
+
+    <attr name="usDivider" format="color" />
+    <attr name="usDividerDark" format="color" />
+    <attr name="usNavPill" format="color" />
+    <attr name="usNavInactive" format="color" />
+
+    <attr name="usFuelHighlight" format="color" />
+    <attr name="usWave1" format="color" />
+    <attr name="usWave2" format="color" />
+    <attr name="usLedDot" format="color" />
+
+    <attr name="usBetaBg" format="color" />
+    <attr name="usBetaText" format="color" />
+
+    <attr name="usRipple" format="color" />
+
+    <!-- Frosted-glass top banners -->
+    <attr name="usGlass" format="color" />
+    <attr name="usGlassStroke" format="color" />
+    <attr name="usOnGlass" format="color" />
+
+    <!-- Connection indicator -->
+    <attr name="usConnected" format="color" />
+    <attr name="usDisconnected" format="color" />
+    <attr name="usConnecting" format="color" />
+
+    <attr name="usScrim" format="color" />
+</resources>

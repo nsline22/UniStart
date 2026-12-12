@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ===== UniStart brand palette (by the Sonya Kitkat reference) ===== -->
+    <!-- ==============================================================
+         UniStart brand palette (dark) — per the kitkat reference mockups
+         ============================================================== -->
     <color name="us_background">#23181C</color>
     <color name="us_surface">#2E2327</color>
     <color name="us_card">#39282E</color>
@@ -15,30 +17,90 @@
     <color name="us_divider">#473038</color>
     <color name="us_divider_dark">#2A1E23</color>
     <color name="us_nav_pill">#473038</color>
+    <color name="us_nav_inactive">#B9A3AC</color>
     <color name="us_fuel_highlight">#3B2A34</color>
     <color name="us_beta_bg">#473038</color>
     <color name="us_beta_text">#D9A8B8</color>
     <color name="us_led_dot">#C77DFF</color>
     <color name="us_ripple">#33BF758E</color>
-    <color name="us_nav_inactive">#F2ECEE</color>
+    <color name="us_glass">#E62E2327</color>
+    <color name="us_glass_stroke">#4DBF758E</color>
+    <color name="us_scrim">#99000000</color>
+    <color name="us_connected">#8BD49C</color>
+    <color name="us_disconnected">#FF7B84</color>
+    <color name="us_connecting">#FFC46B</color>
 
-    <color name="connected_color">#86C98E</color>
-    <color name="disconnected_color">#D9788A</color>
-    <color name="connecting_color">#E0A868</color>
+    <!-- ==============================================================
+         UniStart brand palette (light)
+         ============================================================== -->
+    <color name="usl_background">#F7EFF1</color>
+    <color name="usl_surface">#EFE2E6</color>
+    <color name="usl_card">#FFFFFF</color>
+    <color name="usl_primary">#A85F7B</color>
+    <color name="usl_primary_soft">#B46984</color>
+    <color name="usl_primary_bright">#8E4A63</color>
+    <color name="usl_on_primary">#FFFFFF</color>
+    <color name="usl_title">#3B2430</color>
+    <color name="usl_label">#8A7078</color>
+    <color name="usl_clock">#96707C</color>
+    <color name="usl_section">#7E5A66</color>
+    <color name="usl_divider">#E3D2D8</color>
+    <color name="usl_divider_dark">#EBDCE1</color>
+    <color name="usl_nav_pill">#F3D9E0</color>
+    <color name="usl_nav_inactive">#5C4650</color>
+    <color name="usl_fuel_highlight">#F0E1E6</color>
+    <color name="usl_beta_bg">#F3D9E0</color>
+    <color name="usl_beta_text">#8E4A63</color>
+    <color name="usl_led_dot">#9C4DCC</color>
+    <color name="usl_ripple">#33A85F7B</color>
+    <color name="usl_glass">#F0FFFFFF</color>
+    <color name="usl_glass_stroke">#33A85F7B</color>
+    <color name="usl_scrim">#66000000</color>
+    <color name="usl_connected">#2E7D32</color>
+    <color name="usl_disconnected">#C62828</color>
+    <color name="usl_connecting">#EF6C00</color>
 
-    <!-- ===== Legacy aliases kept so every existing reference stays valid ===== -->
-    <color name="material_dynamic_primary40">#A85F7B</color>
-    <color name="material_dynamic_primary50">#B46984</color>
-    <color name="material_dynamic_primary60">@color/us_primary_soft</color>
-    <color name="material_dynamic_primary70">@color/us_primary</color>
-    <color name="material_dynamic_primary80">@color/us_primary_bright</color>
-    <color name="material_dynamic_secondary60">@color/us_label</color>
-    <color name="material_dynamic_tertiary60">#8FBF95</color>
-    <color name="material_dynamic_neutral10">@color/us_background</color>
-    <color name="material_dynamic_neutral_variant10">@color/us_background</color>
-    <color name="material_dynamic_neutral_variant20">@color/us_surface</color>
-    <color name="material_dynamic_neutral_variant30">@color/us_card</color>
+    <!-- ==============================================================
+         Material / stock palette (light). Night variants live in
+         values-night/colors.xml. On Android 12+ Material You replaces
+         the accent roles at runtime (DynamicColors).
+         ============================================================== -->
+    <color name="stock_primary">#0277BD</color>
+    <color name="stock_on_primary">#FFFFFF</color>
+    <color name="stock_primary_container">#CFE8F7</color>
+    <color name="stock_on_primary_container">#001E30</color>
 
+    <color name="stock_secondary">#4A6572</color>
+    <color name="stock_on_secondary">#FFFFFF</color>
+    <color name="stock_secondary_container">#D6E7F2</color>
+    <color name="stock_on_secondary_container">#0A1F29</color>
+
+    <color name="stock_tertiary">#3E6374</color>
+    <color name="stock_on_tertiary">#FFFFFF</color>
+
+    <color name="stock_surface">#F7F9FB</color>
+    <color name="stock_on_surface">#171C1F</color>
+    <color name="stock_surface_variant">#E4EBF0</color>
+    <color name="stock_on_surface_variant">#41484D</color>
+    <color name="stock_outline">#71787D</color>
+    <color name="stock_outline_variant">#C1C7CC</color>
+    <color name="stock_background">#F7F9FB</color>
+    <color name="stock_error">#BA1A1A</color>
+    <color name="stock_on_error">#FFFFFF</color>
+
+    <color name="stock_glass">#F0FFFFFF</color>
+    <color name="stock_glass_stroke">#330277BD</color>
+    <color name="stock_scrim">#66000000</color>
+    <color name="stock_connected">#2E7D32</color>
+    <color name="stock_disconnected">#B3261E</color>
+    <color name="stock_connecting">#B26A00</color>
+    <color name="stock_ripple">#330277BD</color>
+    <color name="stock_ripple_neutral">#1F000000</color>
+
+    <!-- ==============================================================
+         Legacy aliases kept so old references (and the system) still
+         resolve. New UI code uses the ?attr/us* tokens only.
+         ============================================================== -->
     <color name="accent_purple">@color/us_primary</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
@@ -56,4 +118,22 @@
     <color name="secondary_legacy">@color/us_primary_soft</color>
     <color name="secondary_variant_legacy">#A85F7B</color>
     <color name="on_secondary_legacy">@color/us_on_primary</color>
+
+    <!-- Old connection names, still referenced by some legacy code -->
+    <color name="connected_color">@color/us_connected</color>
+    <color name="disconnected_color">@color/us_disconnected</color>
+    <color name="connecting_color">@color/us_connecting</color>
+
+    <!-- Material dynamic fallbacks (pre-31) -->
+    <color name="material_dynamic_primary40">@color/stock_primary</color>
+    <color name="material_dynamic_primary50">@color/stock_primary</color>
+    <color name="material_dynamic_primary60">@color/stock_primary</color>
+    <color name="material_dynamic_primary70">@color/stock_primary</color>
+    <color name="material_dynamic_primary80">@color/stock_primary</color>
+    <color name="material_dynamic_secondary60">@color/stock_secondary</color>
+    <color name="material_dynamic_tertiary60">@color/stock_tertiary</color>
+    <color name="material_dynamic_neutral10">@color/stock_background</color>
+    <color name="material_dynamic_neutral_variant10">@color/stock_surface</color>
+    <color name="material_dynamic_neutral_variant20">@color/stock_surface_variant</color>
+    <color name="material_dynamic_neutral_variant30">@color/stock_outline</color>
 </resources>

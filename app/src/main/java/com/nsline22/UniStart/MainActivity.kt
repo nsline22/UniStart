@@ -1,50 +1,65 @@
 package com.nsline22.UniStart
 
 import android.Manifest
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
-import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothSocket
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
-import android.os.*
+import android.graphics.Rect
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
+import android.view.inputmethod.InputMethodManager
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import com.nsline22.UniStart.databinding.ActivityMainBinding
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
+import java.util.UUID
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private lateinit var navController: BottomNavController
+    private lateinit var sharedPreferences: SharedPreferences
+
     private val uuid: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
-    private lateinit var bluetoothAdapter: BluetoothAdapter
+    private var bluetoothAdapter: BluetoothAdapter? = null
     private var bluetoothSocket: BluetoothSocket? = null
     private var outputStream: OutputStream? = null
     private var inputStream: InputStream? = null
+
     private var isConnected = false
+    private var isConnecting = false
+    private var keyboardVisible = false
+    private var navHeightAnimator: ValueAnimator? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private val statusUpdateInterval = 1000L
     private val timeSyncInterval = 600000L
     private val REQUEST_PERMISSION_CODE = 1001
 
-    private lateinit var sharedPreferences: SharedPreferences
     private val PREFS_NAME = "UniStartPrefs"
     private var devicePinCode = "9374"
 
-    private var esp32Time = "--:--:--"
-    private var esp32Date = "—/—"
-
     private val dataBuffer = StringBuilder()
+
+    private val _state = MutableLiveData(VehicleState())
+    val state: LiveData<VehicleState> get() = _state
 
     companion object {
         var instance: MainActivity? = null
@@ -52,62 +67,222 @@ class MainActivity : AppCompatActivity() {
 
     private val statusUpdateRunnable = object : Runnable {
         override fun run() {
-            if (isConnected) {
-                sendCommandSilent("S")
-            }
+            if (isConnected) sendCommandSilent("S")
             handler.postDelayed(this, statusUpdateInterval)
         }
     }
 
     private val timeSyncRunnable = object : Runnable {
         override fun run() {
-            if (isConnected) {
-                syncTimeWithESP32Silent()
-            }
+            if (isConnected) syncTimeWithESP32Silent()
             handler.postDelayed(this, timeSyncInterval)
         }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.applyTheme(this)
+        super.onCreate(savedInstanceState)
+
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        ThemeManager.applySystemBars(this)
+
+        instance = this
+        sharedPreferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        devicePinCode = sharedPreferences.getString("device_pin", "0000") ?: "0000"
+
+        setupPager(savedInstanceState)
+        setupBackHandling()
+        setupKeyboardWatcher()
+        requestBluetoothPermission()
+    }
+
+    // ======================================================================
+    // Navigation
+    // ======================================================================
+
+    private fun setupPager(savedInstanceState: Bundle?) {
+        binding.viewPager.adapter = MainPagerAdapter(this)
+        binding.viewPager.offscreenPageLimit = 2
+        binding.viewPager.setPageTransformer { page, position ->
+            val distance = kotlin.math.abs(position).coerceIn(0f, 1f)
+            page.alpha = 0.55f + (1f - distance) * 0.45f
+            val scale = 0.94f + (1f - distance) * 0.06f
+            page.scaleX = scale
+            page.scaleY = scale
+        }
+
+        navController = BottomNavController(this, binding.bottomNav) { tab ->
+            binding.viewPager.setCurrentItem(tab.index, true)
+        }
+        navController.bind(BottomNavController.Tab.HOME)
+
+        binding.viewPager.registerOnPageChangeCallback(object :
+            androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
+            override fun onPageScrolled(
+                position: Int,
+                positionOffset: Float,
+                positionOffsetPixels: Int
+            ) {
+                navController.setProgress(position + positionOffset)
+            }
+
+            override fun onPageSelected(position: Int) {
+                val tab = when (position) {
+                    0 -> BottomNavController.Tab.LOGS
+                    2 -> BottomNavController.Tab.SETTINGS
+                    else -> BottomNavController.Tab.HOME
+                }
+                navController.onPageSelected(tab)
+                if (position != 0) hideKeyboard()
+                fragmentAt(position)?.playEntrance()
+            }
+        })
+
+        // Home is the launch destination; on recreation the pager restores its page.
+        if (savedInstanceState == null) {
+            binding.viewPager.setCurrentItem(1, false)
+        }
+        binding.viewPager.post {
+            val page = binding.viewPager.currentItem
+            navController.setProgress(page.toFloat())
+        }
+    }
+
+    private fun setupBackHandling() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (keyboardVisible) {
+                    hideKeyboard()
+                } else if (binding.viewPager.currentItem != 1) {
+                    binding.viewPager.setCurrentItem(1, true)
+                } else {
+                    finish()
+                }
+            }
+        })
+    }
+
+    private fun fragmentAt(position: Int): AnimatedTab? {
+        val tag = "f$position"
+        val fragment = supportFragmentManager.findFragmentByTag(tag)
+        return fragment as? AnimatedTab
+    }
+
+    fun openLogsAndSend(command: String) {
+        binding.viewPager.setCurrentItem(0, true)
+        clearLogs()
+        handler.postDelayed({ sendCommandDirectly(command) }, 180)
+    }
+
+    // ======================================================================
+    // Keyboard: the bottom nav smoothly collapses, the log panel gets the space
+    // ======================================================================
+
+    private fun setupKeyboardWatcher() {
+        val root = binding.mainRoot
+        root.viewTreeObserver.addOnGlobalLayoutListener {
+            val visibleFrame = Rect()
+            root.getWindowVisibleDisplayFrame(visibleFrame)
+            val diff = root.rootView.height - visibleFrame.bottom
+            val visible = diff > dp(120)
+            if (visible != keyboardVisible) {
+                keyboardVisible = visible
+                animateBottomNav(!visible)
+            }
+        }
+    }
+
+    private fun animateBottomNav(visible: Boolean) {
+        val nav = binding.bottomNav.bottomNavRoot
+        navHeightAnimator?.cancel()
+
+        val targetHeight = dp(76)
+        val from = if (nav.visibility == View.VISIBLE) nav.height else 0
+        val to = if (visible) targetHeight else 0
+
+        if (visible && nav.visibility != View.VISIBLE) {
+            nav.visibility = View.VISIBLE
+            nav.layoutParams.height = 0
+            nav.requestLayout()
+        }
+
+        navHeightAnimator = ValueAnimator.ofInt(from, to).apply {
+            duration = 240
+            addUpdateListener { animator ->
+                nav.layoutParams = nav.layoutParams.apply { height = animator.animatedValue as Int }
+                nav.requestLayout()
+            }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    if (visible) {
+                        nav.layoutParams = nav.layoutParams.apply { height = dp(76) }
+                        nav.requestLayout()
+                        nav.alpha = 1f
+                    } else {
+                        nav.visibility = View.GONE
+                    }
+                }
+            })
+            start()
+        }
+    }
+
+    fun hideKeyboard() {
+        try {
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.hideSoftInputFromWindow(binding.viewPager.windowToken, 0)
+            currentFocus?.clearFocus()
+        } catch (_: Exception) {
+        }
+    }
+
+    // ======================================================================
+    // Bluetooth
+    // ======================================================================
+
     private fun requestBluetoothPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val permission = Manifest.permission.BLUETOOTH_CONNECT
-            val isGranted = ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
-
-            if (!isGranted) {
+            val granted = ContextCompat.checkSelfPermission(this, permission) ==
+                PackageManager.PERMISSION_GRANTED
+            if (!granted) {
                 ActivityCompat.requestPermissions(this, arrayOf(permission), REQUEST_PERMISSION_CODE)
             } else {
                 setupBluetooth()
             }
         } else {
-            val locationPermission = Manifest.permission.ACCESS_FINE_LOCATION
-            val isGranted = ContextCompat.checkSelfPermission(this, locationPermission) == PackageManager.PERMISSION_GRANTED
-
-            if (!isGranted) {
-                ActivityCompat.requestPermissions(this, arrayOf(locationPermission), REQUEST_PERMISSION_CODE)
+            val permission = Manifest.permission.ACCESS_FINE_LOCATION
+            val granted = ContextCompat.checkSelfPermission(this, permission) ==
+                PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                ActivityCompat.requestPermissions(this, arrayOf(permission), REQUEST_PERMISSION_CODE)
             } else {
                 setupBluetooth()
             }
         }
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_PERMISSION_CODE) {
-            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                setupBluetooth()
+        if (requestCode != REQUEST_PERMISSION_CODE) return
+        if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            setupBluetooth()
+        } else {
+            val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                Manifest.permission.BLUETOOTH_CONNECT
             } else {
-                val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    Manifest.permission.BLUETOOTH_CONNECT
-                } else {
-                    Manifest.permission.ACCESS_FINE_LOCATION
-                }
-
-                if (!ActivityCompat.shouldShowRequestPermissionRationale(this, permission)) {
-                    showSettingsDialog()
-                } else {
-                    showMessage("Permission needed for Bluetooth")
-                    handler.postDelayed({ requestBluetoothPermission() }, 1500)
-                }
+                Manifest.permission.ACCESS_FINE_LOCATION
+            }
+            if (!ActivityCompat.shouldShowRequestPermissionRationale(this, permission)) {
+                showSettingsDialog()
+            } else {
+                showMessage("Permission needed for Bluetooth")
+                handler.postDelayed({ requestBluetoothPermission() }, 1500)
             }
         }
     }
@@ -118,205 +293,72 @@ class MainActivity : AppCompatActivity() {
         } else {
             "Location permission is required for Bluetooth. Please grant it in settings."
         }
-
         val builder = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-        builder.setTitle("Permission needed")
-        builder.setMessage(message)
-        builder.setPositiveButton("Open app settings") { _, _ ->
-            val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-            val uri = android.net.Uri.fromParts("package", packageName, null)
-            intent.data = uri
-            startActivity(intent)
+            .setTitle("Permission needed")
+            .setMessage(message)
+            .setPositiveButton("Open app settings") { _, _ ->
+                startActivity(
+                    Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.fromParts("package", packageName, null)
+                    )
+                )
+            }
+            .setNegativeButton("Exit") { _, _ -> finish() }
+            .setCancelable(false)
+        val dialog = builder.show()
+        val surface = ThemeColors.color(this, R.attr.usDialogSurface)
+        val outline = ThemeColors.color(this, R.attr.usDividerDark)
+        val background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 26f * resources.displayMetrics.density
+            setColor(surface)
+            setStroke(
+                (1.2f * resources.displayMetrics.density).toInt().coerceAtLeast(1),
+                outline
+            )
         }
-        builder.setNegativeButton("Exit") { _, _ -> finish() }
-        builder.setCancelable(false)
-        builder.show()
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            setTheme(R.style.Theme_Nsline22_Legacy)
-        }
-
-        super.onCreate(savedInstanceState)
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        instance = this
-
-        sharedPreferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        applySavedTheme()
-        devicePinCode = sharedPreferences.getString("device_pin", "0000") ?: "0000"
-
-        initViews()
-        setupButtons()
-        updateUIForConnectedState(false)
-        resetAllValues()
-
-        requestBluetoothPermission()
-        BottomNav.bind(this, binding.bottomNav, BottomNav.Tab.HOME)
-        clearLogs()
-        playEntranceAnimation()
-    }
-
-    private fun playEntranceAnimation() {
-        UiAnim.entrance(
-            listOf(
-                binding.timeTextView,
-                binding.dateTextView,
-                binding.rowIgnitionStarter,
-                binding.rowLed,
-                binding.rowTemps,
-                binding.rowVoltageFuel,
-                binding.connectButton
-            ),
-            startDelay = 60,
-            step = 60
-        )
-    }
-
-    private fun applySavedTheme() {
-        if (!::sharedPreferences.isInitialized) return
-
-        val theme = sharedPreferences.getInt("app_theme", 2)
-        when (theme) {
-            0 -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-            1 -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-            2 -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
-        }
-    }
-
-    private fun initViews() {
-        val indicator = binding.connectionIndicator
-        val drawable = ContextCompat.getDrawable(this, R.drawable.connection_indicator)?.mutate()
-        drawable?.setTint(ContextCompat.getColor(this, R.color.disconnected_color))
-        indicator.background = drawable
+        dialog.window?.setBackgroundDrawable(background)
     }
 
     @SuppressLint("MissingPermission")
     private fun setupBluetooth() {
         bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
-        if (bluetoothAdapter == null) {
-            showMessage("Bluetooth not supported")
+        if (bluetoothAdapter == null) showMessage("Bluetooth not supported")
+    }
+
+    fun toggleConnection() {
+        if (isConnected) {
+            disconnectBluetooth()
             return
         }
-    }
+        if (isConnecting) return
 
-    fun clearLogs() {
-        val prefs = getSharedPreferences("UniStartPrefs", MODE_PRIVATE)
-        prefs.edit().putString("command_history", "").apply()
-    }
-
-    fun openLogsWithClear() {
-        clearLogs()
-        val intent = Intent(this, LogActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-        startActivity(intent)
-        overridePendingTransition(R.anim.us_fade_in, R.anim.us_fade_out)
-    }
-
-    private fun setupButtons() {
-        // Connect button
-        binding.connectButton.setDebouncedClickListener(2000L) {
-            UiAnim.pressBounce(binding.connectButton)
-            if (isConnected) disconnectBluetooth() else {
-                val deviceAddress = sharedPreferences.getString("selected_device", null)
-                if (deviceAddress != null) {
-                    connectToDevice(deviceAddress)
-                } else {
-                    showMessage("No device selected. Please run onboarding again.")
-                }
-            }
-        }
-
-        // Unlock button
-        binding.buttonU.setDebouncedClickListener(2000L) {
-            UiAnim.pressBounce(binding.buttonU)
-            sendCommand(devicePinCode)
-            addToCommandHistory("> Unlock PIN sent")
-        }
-
-        binding.ignitionContainer.setOnClickListener {
-            UiAnim.pressBounce(binding.rowIgnitionStarter)
-            sendCommand("1")
-        }
-
-        binding.starterContainer.setOnClickListener {
-            UiAnim.pressBounce(binding.rowIgnitionStarter)
-            sendCommand("2")
-        }
-
-        binding.ledContainer.setOnClickListener {
-            UiAnim.pressBounce(binding.rowLed)
-            sendCommand("L")
-        }
-
-        // "Tap to Change" half of the LED pill
-        binding.ledChangeButton.setOnClickListener {
-            UiAnim.pressBounce(binding.ledDot)
-            sendCommand("L")
-        }
-    }
-
-    /** Purple dot next to "Tap to Change" pulses while the LED is ON. */
-    private fun setLedDotActive(active: Boolean) {
-        val dot = binding.ledDot
-        dot.clearAnimation()
-        if (active) {
-            dot.startAnimation(android.view.animation.AnimationUtils.loadAnimation(this, R.anim.us_pulse))
-        } else {
-            dot.alpha = 1f
-        }
-    }
-
-    /** Rounded highlight behind Fuel Level grows with the reported fuel percentage. */
-    private fun updateFuelHighlight(percent: Int?) {
-        val highlight = binding.fuelHighlight
-        val container = binding.fuelContainer
-        if (percent == null) {
-            highlight.animate().alpha(0f).setDuration(250).start()
+        val address = sharedPreferences.getString("selected_device", null)
+        if (address.isNullOrEmpty()) {
+            showMessage("No device selected. Please run onboarding again.")
             return
         }
-        val maxWidth = (container.width * 0.86f).toInt()
-        if (maxWidth <= 0) {
-            container.post { updateFuelHighlight(percent) }
-            return
-        }
-        val targetWidth = (maxWidth * (percent.coerceIn(0, 100) / 100f)).toInt()
-            .coerceAtLeast(resources.getDimensionPixelSize(R.dimen.fuel_highlight_min))
-        highlight.animate().alpha(1f).setDuration(250).start()
-        val animator = android.animation.ValueAnimator.ofInt(highlight.width, targetWidth)
-        animator.duration = 500
-        animator.interpolator = android.view.animation.DecelerateInterpolator(1.5f)
-        animator.addUpdateListener {
-            val params = highlight.layoutParams
-            params.width = it.animatedValue as Int
-            highlight.layoutParams = params
-        }
-        animator.start()
+        connectToDevice(address)
     }
 
     @SuppressLint("MissingPermission")
     private fun connectToDevice(deviceAddress: String) {
-        showMessage("Connecting...")
-        startBlinkingIndicator()
+        isConnecting = true
+        updateState { it.copy(connecting = true, connected = false) }
+        showMessage("Connecting…")
 
-        bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
-        if (bluetoothAdapter == null) {
-            showMessage("Bluetooth not supported")
-            stopBlinkingIndicator()
-            return
-        }
-
-        val device = bluetoothAdapter.getRemoteDevice(deviceAddress)
-        if (device == null) {
-            showMessage("Device not found")
-            stopBlinkingIndicator()
+        bluetoothAdapter = bluetoothAdapter ?: BluetoothAdapter.getDefaultAdapter()
+        if (bluetoothAdapter == null || !bluetoothAdapter!!.isEnabled) {
+            showMessage("Bluetooth is disabled")
+            isConnecting = false
+            updateState { it.copy(connecting = false) }
             return
         }
 
         Thread {
             try {
+                val device = bluetoothAdapter!!.getRemoteDevice(deviceAddress)
                 bluetoothSocket = device.createRfcommSocketToServiceRecord(uuid)
                 bluetoothSocket?.connect()
 
@@ -324,26 +366,22 @@ class MainActivity : AppCompatActivity() {
                 inputStream = bluetoothSocket?.inputStream
 
                 runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
                     isConnected = true
-                    binding.connectButtonText.text = getString(R.string.disconnect)
-                    showMessage("Connected to ${device.name}")
-                    updateUIForConnectedState(true)
-                    stopBlinkingIndicator()
-
+                    isConnecting = false
+                    updateState { it.copy(connected = true, connecting = false) }
+                    showMessage("Connected to ${device.name ?: "device"}")
                     startDataReceiving()
                     handler.postDelayed(statusUpdateRunnable, statusUpdateInterval)
-
-                    handler.postDelayed({
-                        syncTimeWithESP32()
-                    }, 2000)
-
+                    handler.postDelayed({ syncTimeWithESP32() }, 2000)
                     handler.postDelayed(timeSyncRunnable, timeSyncInterval)
                 }
-            } catch (e: IOException) {
-                runOnUiThread {
-                    showMessage("Connection error: ${e.message}")
-                    disconnectBluetooth()
-                    stopBlinkingIndicator()
+            } catch (e: Exception) {
+                handler.post {
+                    if (!isFinishing && !isDestroyed) {
+                        showMessage("Connection error: ${e.message}")
+                        disconnectBluetooth(showToast = false)
+                    }
                 }
             }
         }.start()
@@ -352,42 +390,28 @@ class MainActivity : AppCompatActivity() {
     private fun startDataReceiving() {
         Thread {
             val buffer = ByteArray(1024)
-            var bytes: Int
-
             while (isConnected) {
                 try {
-                    bytes = inputStream?.read(buffer) ?: -1
+                    val bytes = inputStream?.read(buffer) ?: -1
                     if (bytes > 0) {
-                        val receivedData = String(buffer, 0, bytes)
-                        dataBuffer.append(receivedData)
-
+                        dataBuffer.append(String(buffer, 0, bytes))
                         var newlineIndex = dataBuffer.indexOf("\n")
                         while (newlineIndex != -1) {
                             val line = dataBuffer.substring(0, newlineIndex).trim()
                             dataBuffer.delete(0, newlineIndex + 1)
-
                             if (line.isNotEmpty()) {
-                                runOnUiThread {
-                                    processReceivedLine(line)
-                                }
+                                handler.post { processReceivedLine(line) }
                             }
-
                             newlineIndex = dataBuffer.indexOf("\n")
                         }
                     }
-                } catch (e: IOException) {
-                    if (isConnected) {
-                        runOnUiThread {
-                            showMessage("Data receive error: ${e.message}")
-                            disconnectBluetooth()
-                        }
-                    }
-                    break
                 } catch (e: Exception) {
                     if (isConnected) {
-                        runOnUiThread {
-                            showMessage("Data receive error: ${e.message}")
-                            disconnectBluetooth()
+                        handler.post {
+                            if (!isFinishing && !isDestroyed) {
+                                showMessage("Data receive error: ${e.message}")
+                                disconnectBluetooth(showToast = false)
+                            }
                         }
                     }
                     break
@@ -396,77 +420,74 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
+    private fun flagValue(line: String): Boolean {
+        val value = line.substringAfter('-', "").trim()
+        return value.startsWith("1") || value.equals("true", ignoreCase = true)
+    }
+
     private fun processReceivedLine(line: String) {
         when {
-            line.startsWith("I-") -> {
-                val status = if (line.contains("1")) "ON" else "OFF"
-                UiAnim.setTextAnimated(binding.ignitionStatus, status)
-            }
-            line.startsWith("S-") -> {
-                val status = if (line.contains("1")) "ON" else "OFF"
-                UiAnim.setTextAnimated(binding.starterStatus, status)
-            }
-            line.startsWith("L-") -> {
-                val on = line.contains("1")
-                UiAnim.setTextAnimated(binding.ledStatus, if (on) "ON" else "OFF")
-                setLedDotActive(on)
-            }
+            line.startsWith("I-") -> updateState { it.copy(ignitionOn = flagValue(line)) }
+            line.startsWith("S-") -> updateState { it.copy(starterOn = flagValue(line)) }
+            line.startsWith("L-") -> updateState { it.copy(ledOn = flagValue(line)) }
             line.startsWith("T-") -> {
                 val timeData = line.substring(2).trim()
                 if (timeData.length >= 19) {
                     val datePart = timeData.substring(0, 10)
                     val timePart = timeData.substring(11, 19)
-
                     val dateComponents = datePart.split("-")
-                    if (dateComponents.size == 3) {
-                        esp32Date = "${dateComponents[2]}/${dateComponents[1]}"
+                    val prettyDate = if (dateComponents.size == 3) {
+                        "${dateComponents[2]}/${dateComponents[1]}"
+                    } else {
+                        "--/--"
                     }
-
-                    esp32Time = timePart
-
-                    UiAnim.setTextCrossfade(binding.timeTextView, esp32Time)
-                    UiAnim.setTextCrossfade(binding.dateTextView, esp32Date)
+                    updateState { it.copy(time = timePart, date = prettyDate) }
                 }
             }
             line.startsWith("V-") -> {
-                val voltage = line.substring(2).trim()
-                UiAnim.setTextAnimated(binding.voltageStatus, "${voltage}V")
+                val voltage = line.substring(2).trim().toFloatOrNull()
+                updateState { it.copy(voltage = voltage) }
             }
             line.startsWith("ETEMP-") -> {
                 val temp = line.substring(6).trim()
-                val value = if (temp.isNotEmpty() && temp != "nan" && temp != "-127.00") "${temp}°C" else "—°C"
-                UiAnim.setTextAnimated(binding.engineTempStatus, value)
+                val value = if (temp == "nan" || temp == "-127.00") null else temp.toFloatOrNull()
+                updateState { it.copy(engineTemp = value) }
             }
             line.startsWith("STEMP-") -> {
                 val temp = line.substring(6).trim()
-                val value = if (temp.isNotEmpty() && temp != "nan" && temp != "-127.00") "${temp}°C" else "—°C"
-                UiAnim.setTextAnimated(binding.streetTempStatus, value)
+                val value = if (temp == "nan" || temp == "-127.00") null else temp.toFloatOrNull()
+                updateState { it.copy(streetTemp = value) }
             }
             line.startsWith("F-") -> {
-                val fuelLevel = line.substring(2).trim()
-                if (fuelLevel.isNotEmpty() && fuelLevel != "nan") {
-                    val fuelInt = fuelLevel.toFloatOrNull()?.toInt() ?: 0
-                    UiAnim.setTextAnimated(binding.fuelLevel, "$fuelInt %")
-                    updateFuelHighlight(fuelInt)
-                } else {
-                    UiAnim.setTextAnimated(binding.fuelLevel, "— %")
-                    updateFuelHighlight(null)
-                }
+                val fuel = line.substring(2).trim()
+                val value = if (fuel == "nan") null else fuel.toFloatOrNull()?.toInt()
+                updateState { it.copy(fuel = value) }
             }
             else -> {
-                if (line.isNotEmpty() && !line.startsWith("I-") && !line.startsWith("S-") &&
-                    !line.startsWith("L-") && !line.startsWith("T-") && !line.startsWith("V-") &&
-                    !line.startsWith("ETEMP-") && !line.startsWith("STEMP-") && !line.startsWith("F-")) {
-
-                    val filteredLine = if (line.contains(devicePinCode)) {
-                        line.replace(devicePinCode, "****")
-                    } else {
-                        line
-                    }
-                    addToCommandHistory(filteredLine)
-                }
+                appendToHistory(maskPin(line))
             }
         }
+    }
+
+    fun sendIgnition() = sendCommand("1")
+
+    fun sendStarter() = sendCommand("2")
+
+    fun toggleLed() = sendCommand("L")
+
+    fun sendUnlock() {
+        sendCommand(devicePinCode)
+        appendToHistory("> Unlock PIN sent")
+    }
+
+    fun sendCustomCommand(command: String) = sendCommand(command)
+
+    fun sendCommandSilent(command: String) {
+        sendCommandToESP32(command, shouldLog = false)
+    }
+
+    fun sendCommandDirectly(command: String) {
+        sendCommandToESP32(command, shouldLog = true)
     }
 
     fun syncTimeWithESP32() {
@@ -474,199 +495,121 @@ class MainActivity : AppCompatActivity() {
             showMessage("Not connected to ESP32")
             return
         }
-
-        val calendar = Calendar.getInstance()
-        val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
-        val currentTime = dateFormat.format(calendar.time)
-
-        val syncCommand = "D:$currentTime"
-
-        sendCommandSilent(syncCommand)
-
-        addToCommandHistory("Time synced: $currentTime")
+        val currentTime = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+            .format(Calendar.getInstance().time)
+        sendCommandSilent("D:$currentTime")
+        appendToHistory("Time synced: $currentTime")
         showMessage("Time synchronized")
     }
 
     private fun syncTimeWithESP32Silent() {
         if (!isConnected) return
-
-        val calendar = Calendar.getInstance()
-        val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
-        val currentTime = dateFormat.format(calendar.time)
-
-        val syncCommand = "D:$currentTime"
-        sendCommandSilent(syncCommand)
-    }
-
-    private fun startBlinkingIndicator() {
-        runOnUiThread {
-            val indicator = binding.connectionIndicator
-            val animation = android.view.animation.AnimationUtils.loadAnimation(this, R.anim.blink_animation)
-            indicator.startAnimation(animation)
-            val drawable = ContextCompat.getDrawable(this, R.drawable.connection_indicator)?.mutate()
-            drawable?.setTint(ContextCompat.getColor(this, R.color.connecting_color))
-            indicator.background = drawable
-        }
-    }
-
-    private fun stopBlinkingIndicator() {
-        runOnUiThread {
-            val indicator = binding.connectionIndicator
-            indicator.clearAnimation()
-            indicator.alpha = 1f
-            val drawable = ContextCompat.getDrawable(this, R.drawable.connection_indicator)?.mutate()
-            drawable?.setTint(ContextCompat.getColor(this, R.color.disconnected_color))
-            indicator.background = drawable
-        }
-    }
-
-    private fun disconnectBluetooth() {
-        try {
-            handler.removeCallbacks(statusUpdateRunnable)
-            handler.removeCallbacks(timeSyncRunnable)
-            isConnected = false
-            bluetoothSocket?.close()
-            outputStream?.close()
-            inputStream?.close()
-        } catch (e: IOException) {
-            showMessage("Disconnect error: ${e.message}")
-        } finally {
-            bluetoothSocket = null
-            outputStream = null
-            inputStream = null
-
-            runOnUiThread {
-                binding.connectButtonText.text = getString(R.string.connect)
-                updateUIForConnectedState(false)
-                showMessage("Disconnected")
-                stopBlinkingIndicator()
-
-                esp32Time = "--:--:--"
-                esp32Date = "—/—"
-
-                resetAllValues()
-            }
-        }
-    }
-
-    private fun resetAllValues() {
-        runOnUiThread {
-            binding.ignitionStatus.text = "OFF"
-            binding.starterStatus.text = "OFF"
-            binding.ledStatus.text = "OFF"
-            binding.voltageStatus.text = "0.0V"
-            binding.engineTempStatus.text = "—°C"
-            binding.streetTempStatus.text = "—°C"
-            binding.fuelLevel.text = "— %"
-            binding.timeTextView.text = esp32Time
-            binding.dateTextView.text = esp32Date
-            setLedDotActive(false)
-            updateFuelHighlight(null)
-        }
+        val currentTime = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+            .format(Calendar.getInstance().time)
+        sendCommandSilent("D:$currentTime")
     }
 
     private fun sendCommand(command: String) {
         sendCommandToESP32(command, shouldLog = true)
     }
 
-    fun sendCommandSilent(command: String) {
-        sendCommandToESP32(command, shouldLog = false)
-    }
-
-    fun sendCommandDirectly(command: String) {
-        runOnUiThread {
-            sendCommandToESP32(command, shouldLog = true)
-        }
-    }
-
     private fun sendCommandToESP32(command: String, shouldLog: Boolean) {
         if (!isConnected) {
             showMessage("Not connected to ESP32")
-            if (shouldLog) {
-                val filteredCommand = if (command.contains(devicePinCode)) {
-                    command.replace(devicePinCode, "****")
-                } else {
-                    command
-                }
-                addToCommandHistory("> $filteredCommand (not connected)")
-            }
+            if (shouldLog) appendToHistory("> ${maskPin(command)} (not connected)")
             return
         }
 
         val cleanCommand = command.trim()
-
-        if (shouldLog) {
-            val filteredCommand = if (cleanCommand.contains(devicePinCode)) {
-                cleanCommand.replace(devicePinCode, "****")
-            } else {
-                cleanCommand
-            }
-            addToCommandHistory("> $filteredCommand")
-        }
+        if (shouldLog) appendToHistory("> ${maskPin(cleanCommand)}")
 
         Thread {
             try {
-                val commandToSend = if (cleanCommand.endsWith("\n")) cleanCommand else "$cleanCommand\n"
-                outputStream?.write(commandToSend.toByteArray())
+                val payload = if (cleanCommand.endsWith("\n")) cleanCommand else "$cleanCommand\n"
+                outputStream?.write(payload.toByteArray())
                 outputStream?.flush()
             } catch (e: IOException) {
-                runOnUiThread {
-                    showMessage("Send error: ${e.message}")
-                    addToCommandHistory("Error: ${e.message}")
-                    disconnectBluetooth()
-                }
-            } catch (e: Exception) {
-                runOnUiThread {
-                    showMessage("Unexpected error: ${e.message}")
+                handler.post {
+                    if (!isFinishing && !isDestroyed) {
+                        showMessage("Send error: ${e.message}")
+                        appendToHistory("Error: ${e.message}")
+                        disconnectBluetooth(showToast = false)
+                    }
                 }
             }
         }.start()
     }
 
-    private fun addToCommandHistory(text: String) {
-        val prefs = getSharedPreferences("UniStartPrefs", MODE_PRIVATE)
-        val currentHistory = prefs.getString("command_history", "") ?: ""
+    private fun maskPin(text: String): String =
+        if (text.contains(devicePinCode)) text.replace(devicePinCode, "****") else text
 
-        val newHistory = if (currentHistory.isEmpty()) {
-            text
+    fun appendToHistory(text: String) {
+        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        val current = prefs.getString("command_history", "") ?: ""
+        val merged = if (current.isEmpty()) text else "$current\n$text"
+        val limited = if (merged.length > 8000) {
+            merged.lines().takeLast(200).joinToString("\n")
         } else {
-            "$currentHistory\n$text"
+            merged
         }
-
-        val limitedHistory = if (newHistory.length > 5000) {
-            newHistory.lines().takeLast(100).joinToString("\n")
-        } else {
-            newHistory
-        }
-
-        prefs.edit().putString("command_history", limitedHistory).apply()
+        prefs.edit().putString("command_history", limited).apply()
     }
 
-    private fun updateUIForConnectedState(connected: Boolean) {
-        binding.connectButtonText.text = if (connected) getString(R.string.disconnect) else getString(R.string.connect)
-        handler.postDelayed({
-            val indicator = binding.connectionIndicator
-            val color = if (connected) {
-                ContextCompat.getColor(this, R.color.connected_color)
-            } else {
-                ContextCompat.getColor(this, R.color.disconnected_color)
-            }
-            val drawable = ContextCompat.getDrawable(this, R.drawable.connection_indicator)?.mutate()
-            drawable?.setTint(color)
-            indicator.background = drawable
-        }, 500)
+    fun clearLogs() {
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+            .edit().putString("command_history", "").apply()
     }
 
-    public override fun onResume() {
-        super.onResume()
-        applySavedTheme()
+    fun reloadPin() {
         devicePinCode = sharedPreferences.getString("device_pin", "0000") ?: "0000"
+    }
+
+    private fun disconnectBluetooth(showToast: Boolean = true) {
+        handler.removeCallbacks(statusUpdateRunnable)
+        handler.removeCallbacks(timeSyncRunnable)
+        isConnected = false
+        isConnecting = false
+
+        try {
+            bluetoothSocket?.close()
+            outputStream?.close()
+            inputStream?.close()
+        } catch (_: IOException) {
+        } finally {
+            bluetoothSocket = null
+            outputStream = null
+            inputStream = null
+            dataBuffer.setLength(0)
+            updateState { VehicleState() }
+            if (showToast) showMessage("Disconnected")
+        }
+    }
+
+    private fun updateState(block: (VehicleState) -> VehicleState) {
+        _state.value = block(_state.value ?: VehicleState())
+    }
+
+    // ======================================================================
+    // Lifecycle
+    // ======================================================================
+
+    override fun onResume() {
+        super.onResume()
+        reloadPin()
+        ThemeManager.applySystemBars(this)
     }
 
     override fun onDestroy() {
         super.onDestroy()
         instance = null
-        disconnectBluetooth()
+        disconnectBluetooth(showToast = false)
         handler.removeCallbacksAndMessages(null)
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+}
+
+/** Implemented by pages that replay their entrance animation when selected. */
+interface AnimatedTab {
+    fun playEntrance()
 }

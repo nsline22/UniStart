@@ -2,43 +2,44 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:gravity="center"
+    android:orientation="vertical"
     android:padding="24dp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Set PIN Code"
-        android:textSize="22sp"
+        android:layout_marginBottom="32dp"
         android:fontFamily="@font/poppins_semibold"
-        android:textColor="@color/us_title"
-        android:layout_marginBottom="32dp" />
+        android:text="@string/set_pin"
+        android:textColor="?attr/usTitle"
+        android:textSize="22sp" />
 
     <EditText
         android:id="@+id/pinInput"
         android:layout_width="220dp"
         android:layout_height="56dp"
-        android:inputType="numberPassword"
-        android:maxLength="4"
-        android:gravity="center"
-        android:fontFamily="@font/poppins_medium"
-        android:textColor="@color/us_title"
-        android:textSize="20sp"
-        android:letterSpacing="0.3"
-        android:background="@drawable/edittext_background"
         android:layout_marginBottom="24dp"
-        android:maxLines="1"
+        android:background="@drawable/edittext_background"
+        android:fontFamily="@font/poppins_medium"
+        android:gravity="center"
+        android:hint="@string/pin"
         android:imeOptions="actionDone"
-        android:hint="PIN"
-        android:textColorHint="@color/us_label" />
+        android:importantForAutofill="no"
+        android:inputType="numberPassword"
+        android:letterSpacing="0.3"
+        android:maxLength="4"
+        android:maxLines="1"
+        android:textColor="?attr/usTitle"
+        android:textColorHint="?attr/usLabel"
+        android:textSize="20sp" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Enter the PIN code of your device"
-        android:textSize="14sp"
-        android:textColor="@color/us_label"
         android:gravity="center"
-        android:lineSpacingExtra="4dp" />
+        android:lineSpacingExtra="4dp"
+        android:text="@string/set_pin_hint"
+        android:textColor="?attr/usLabel"
+        android:textSize="14sp" />
 </LinearLayout>
