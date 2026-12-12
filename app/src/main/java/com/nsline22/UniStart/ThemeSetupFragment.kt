@@ -50,6 +50,8 @@ class ThemeSetupFragment : Fragment() {
         binding.themeBrandCard.setOnClickListener { select(ThemeManager.STYLE_BRAND) }
         binding.themeStockCard.setOnClickListener { select(ThemeManager.STYLE_STOCK) }
         binding.wallpaperBlock.setOnClickListener { toggleWallpaper() }
+        UiAnim.bindPress(binding.themeBrandCard)
+        UiAnim.bindPress(binding.themeStockCard)
 
         renderSelection()
     }
@@ -57,7 +59,6 @@ class ThemeSetupFragment : Fragment() {
     private fun select(style: String) {
         if (selectedStyle == style) return
         selectedStyle = style
-        UiAnim.pressBounce(if (style == ThemeManager.STYLE_BRAND) binding.themeBrandCard else binding.themeStockCard)
         renderSelection()
     }
 

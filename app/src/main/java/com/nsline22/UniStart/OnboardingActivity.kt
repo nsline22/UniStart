@@ -97,8 +97,9 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
+        UiAnim.bindPress(binding.nextButton)
+        UiAnim.bindPress(binding.backButton)
         binding.nextButton.setOnClickListener {
-            UiAnim.pressBounce(binding.nextButton)
             val currentItem = binding.viewPager.currentItem
             if (currentItem < viewPagerAdapter.itemCount - 1) {
                 binding.viewPager.currentItem = currentItem + 1

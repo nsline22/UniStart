@@ -36,6 +36,37 @@ object UiAnim {
             .start()
     }
 
+    /**
+     * Immediate press feedback: the target starts squashing on ACTION_DOWN,
+     * not after the click is delivered, and springs back on release/cancel.
+     * Returns false so the view keeps its normal click/ripple handling.
+     */
+    fun bindPress(view: View, target: View = view) {
+        view.setOnTouchListener { _, event ->
+            if (!view.isEnabled) return@setOnTouchListener false
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    target.animate().cancel()
+                    target.animate()
+                        .scaleX(0.95f).scaleY(0.95f)
+                        .setDuration(80)
+                        .setInterpolator(DecelerateInterpolator())
+                        .start()
+                }
+                android.view.MotionEvent.ACTION_UP,
+                android.view.MotionEvent.ACTION_CANCEL -> {
+                    target.animate().cancel()
+                    target.animate()
+                        .scaleX(1f).scaleY(1f)
+                        .setDuration(230)
+                        .setInterpolator(OvershootInterpolator(2.2f))
+                        .start()
+                }
+            }
+            false
+        }
+    }
+
     /** Cross-fade + tiny vertical slide whenever a status value changes. */
     fun setTextAnimated(view: TextView, newText: String) {
         if (view.text.toString() == newText) return

@@ -27,7 +27,7 @@
     <color name="us_glass_stroke">#4DBF758E</color>
     <color name="us_scrim">#99000000</color>
     <color name="us_connected">#8BD49C</color>
-    <color name="us_disconnected">#FF7B84</color>
+    <color name="us_disconnected">#F44336</color>
     <color name="us_connecting">#FFC46B</color>
 
     <!-- ==============================================================
@@ -88,11 +88,11 @@
     <color name="stock_error">#BA1A1A</color>
     <color name="stock_on_error">#FFFFFF</color>
 
-    <color name="stock_glass">#F0FFFFFF</color>
+    <color name="stock_glass">#F2FFFFFF</color>
     <color name="stock_glass_stroke">#330277BD</color>
     <color name="stock_scrim">#66000000</color>
     <color name="stock_connected">#2E7D32</color>
-    <color name="stock_disconnected">#B3261E</color>
+    <color name="stock_disconnected">#D32F2F</color>
     <color name="stock_connecting">#B26A00</color>
     <color name="stock_ripple">#330277BD</color>
     <color name="stock_ripple_neutral">#1F000000</color>

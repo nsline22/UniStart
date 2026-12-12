@@ -26,11 +26,11 @@
     <color name="stock_error">#FFB4AB</color>
     <color name="stock_on_error">#690005</color>
 
-    <color name="stock_glass">#E61A252D</color>
+    <color name="stock_glass">#E61C1B1F</color>
     <color name="stock_glass_stroke">#4D4FC3F7</color>
     <color name="stock_scrim">#99000000</color>
     <color name="stock_connected">#81C784</color>
-    <color name="stock_disconnected">#F2B8B5</color>
+    <color name="stock_disconnected">#FF5252</color>
     <color name="stock_connecting">#FFB74D</color>
     <color name="stock_ripple">#334FC3F7</color>
     <color name="stock_ripple_neutral">#33FFFFFF</color>

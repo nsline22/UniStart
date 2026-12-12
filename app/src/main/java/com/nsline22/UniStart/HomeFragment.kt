@@ -82,34 +82,35 @@ class HomeFragment : Fragment(), AnimatedTab {
     }
 
     private fun setupButtons() {
+        UiAnim.bindPress(binding.connectButton)
+        UiAnim.bindPress(binding.buttonU)
+        UiAnim.bindPress(binding.ignitionContainer, binding.rowIgnitionStarter)
+        UiAnim.bindPress(binding.starterContainer, binding.rowIgnitionStarter)
+        UiAnim.bindPress(binding.ledContainer, binding.rowLed)
+        UiAnim.bindPress(binding.ledChangeButton, binding.rowLed)
+
         binding.connectButton.setDebouncedClickListener(1200L) {
-            UiAnim.pressBounce(binding.connectButton)
             (activity as? MainActivity)?.toggleConnection()
         }
 
         binding.buttonU.setDebouncedClickListener(900L) {
-            UiAnim.pressBounce(binding.buttonU)
             playUnlockAnimation()
             (activity as? MainActivity)?.sendUnlock()
         }
 
         binding.ignitionContainer.setOnClickListener {
-            UiAnim.pressBounce(binding.rowIgnitionStarter)
             (activity as? MainActivity)?.sendIgnition()
         }
 
         binding.starterContainer.setOnClickListener {
-            UiAnim.pressBounce(binding.rowIgnitionStarter)
             (activity as? MainActivity)?.sendStarter()
         }
 
         binding.ledContainer.setOnClickListener {
-            UiAnim.pressBounce(binding.rowLed)
             (activity as? MainActivity)?.toggleLed()
         }
 
         binding.ledChangeButton.setOnClickListener {
-            UiAnim.pressBounce(binding.ledDot)
             (activity as? MainActivity)?.toggleLed()
         }
     }
@@ -266,8 +267,10 @@ class HomeFragment : Fragment(), AnimatedTab {
         ring.scaleY = 0.55f
         ring.animate()
             .alpha(0.9f)
-            .scaleX(1.7f)
-            .scaleY(1.7f)
+            // Stay inside the 64dp lock button: the ring is a clean pulse
+            // instead of being clipped into quadrant arcs by the button bounds.
+            .scaleX(1.25f)
+            .scaleY(1.25f)
             .setDuration(520)
             .withEndAction { ring.alpha = 0f }
             .start()

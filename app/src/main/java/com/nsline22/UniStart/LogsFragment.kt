@@ -74,6 +74,7 @@ class LogsFragment : Fragment(), AnimatedTab {
     }
 
     private fun setupInput() {
+        UiAnim.bindPress(binding.buttonSend)
         binding.commandEditText.setOnClickListener { showKeyboard() }
         binding.commandEditText.setOnFocusChangeListener { _, hasFocus ->
             if (hasFocus) showKeyboard()
@@ -95,14 +96,13 @@ class LogsFragment : Fragment(), AnimatedTab {
             }
         }
         binding.buttonSend.setOnClickListener {
-            UiAnim.pressBounce(binding.buttonSend)
             sendCommandFromInput()
         }
     }
 
     private fun setupClearButton() {
+        UiAnim.bindPress(binding.clearLogsButton)
         binding.clearLogsButton.setOnClickListener {
-            UiAnim.pressBounce(binding.clearLogsButton)
             binding.outputTextView.animate()
                 .alpha(0f)
                 .translationY(8f)

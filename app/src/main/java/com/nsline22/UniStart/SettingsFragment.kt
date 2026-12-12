@@ -44,9 +44,26 @@ class SettingsFragment : Fragment(), AnimatedTab {
         super.onViewCreated(view, savedInstanceState)
         sharedPreferences = requireContext().getSharedPreferences("UniStartPrefs", android.content.Context.MODE_PRIVATE)
         setupListeners()
+        setupPressFeedback()
         setupCurrentSettings()
         refreshThemeUi()
         playEntrance()
+    }
+
+    private fun setupPressFeedback() {
+        listOf(
+            binding.deviceInfoContainer,
+            binding.pinInfoContainer,
+            binding.changePinButton,
+            binding.syncTimeButton,
+            binding.configureStartupButton,
+            binding.calibrateFuelButton,
+            binding.listCardsButton,
+            binding.addCardButton,
+            binding.factoryResetButton,
+            binding.themeStyleRow,
+            binding.wallpaperRow
+        ).forEach { UiAnim.bindPress(it) }
     }
 
     override fun onResume() {
