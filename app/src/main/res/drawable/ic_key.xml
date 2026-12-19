@@ -3,7 +3,7 @@
     android:width="16dp" android:height="16dp"
     android:viewportWidth="24" android:viewportHeight="24">
     <path
-        android:pathData="M6,8.2a3.8,3.8 0 1,0 0,7.6a3.8,3.8 0 1,0 0,-7.6zM6,10.4a1.6,1.6 0 1,0 0,3.2a1.6,1.6 0 1,0 0,-3.2zM9.8,12h11M12.4,12l1.3,2.2l1.3,-2.2l1.3,2.2l1.3,-2.2M19.2,10.4L22,12L19.2,13.6"
+        android:pathData="M7,7.5a4.5,4.5 0 1,0 0,9a4.5,4.5 0 1,0 0,-9zM7,9.5a2,2 0 1,0 0,4a2,2 0 1,0 0,-4zM11.5,12h10M15,12v3.5M18.5,12v2.8M21.5,10.8L23,12L21.5,13.2"
         android:fillColor="#00000000"
         android:strokeColor="?attr/usLabel"
         android:strokeWidth="1.65"

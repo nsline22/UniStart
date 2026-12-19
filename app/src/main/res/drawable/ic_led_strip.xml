@@ -2,25 +2,14 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="16dp" android:height="16dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <group
-        android:pivotX="12"
-        android:pivotY="12"
-        android:rotation="-45">
-        <path
-            android:pathData="M3,8v8M21,8v8"
-            android:fillColor="#00000000"
-            android:strokeColor="?attr/usLabel"
-            android:strokeWidth="1.65"
-            android:strokeLineCap="round" />
-        <path
-            android:pathData="M6,9h12a1.5,1.5 0 0,1 1.5,1.5v3a1.5,1.5 0 0,1 -1.5,1.5H6a1.5,1.5 0 0,1 -1.5,-1.5v-3A1.5,1.5 0 0,1 6,9zM7,10.5h2.5v3H7zM10.75,10.5h2.5v3h-2.5zM14.5,10.5h2.5v3h-2.5z"
-            android:fillColor="#00000000"
-            android:strokeColor="?attr/usLabel"
-            android:strokeWidth="1.65"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
-        <path
-            android:pathData="M8.25,11.4a0.6,0.6 0 1,0 0,1.2a0.6,0.6 0 1,0 0,-1.2zM12,11.4a0.6,0.6 0 1,0 0,1.2a0.6,0.6 0 1,0 0,-1.2zM15.75,11.4a0.6,0.6 0 1,0 0,1.2a0.6,0.6 0 1,0 0,-1.2z"
-            android:fillColor="?attr/usLabel" />
-    </group>
+    <path
+        android:pathData="M3,8v8M21,8v8M6,9h12a1.5,1.5 0 0,1 1.5,1.5v3a1.5,1.5 0 0,1 -1.5,1.5H6a1.5,1.5 0 0,1 -1.5,-1.5v-3A1.5,1.5 0 0,1 6,9zM7,10.5h2.5v3H7zM10.75,10.5h2.5v3h-2.5zM14.5,10.5h2.5v3h-2.5z"
+        android:fillColor="#00000000"
+        android:strokeColor="?attr/usLabel"
+        android:strokeWidth="1.65"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8.25,11.4a0.6,0.6 0 1,0 0,1.2a0.6,0.6 0 1,0 0,-1.2zM12,11.4a0.6,0.6 0 1,0 0,1.2a0.6,0.6 0 1,0 0,-1.2zM15.75,11.4a0.6,0.6 0 1,0 0,1.2a0.6,0.6 0 1,0 0,-1.2z"
+        android:fillColor="?attr/usLabel" />
 </vector>

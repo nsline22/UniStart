@@ -114,18 +114,26 @@ class SettingsFragment : Fragment(), AnimatedTab {
         val b = _binding ?: return
         if (revealTargets.isEmpty()) return
         val scroll = b.settingsScroll
-        val topEdge = scroll.scrollY - dp(8f)
-        val bottomEdge = scroll.scrollY + scroll.height + dp(8f)
-        val newlyVisible = revealTargets.filter { view ->
-            view !in revealed && view.bottom > topEdge && view.top < bottomEdge
-        }
-        // Items the user scrolled past very quickly should simply be visible
-        // already if they scroll back up.
-        revealTargets.filter { it !in revealed && it.bottom <= topEdge }.forEach { view ->
+        val viewTop = scroll.scrollY
+        val viewBottom = scroll.scrollY + scroll.height
+        val enterTop = viewTop - dp(8f)
+        val enterBottom = viewBottom + dp(8f)
+
+        // Blocks that left the viewport are reset, so the animation plays again
+        // when the user scrolls back (including back to the top).
+        val leaveTop = viewTop - dp(24f)
+        val leaveBottom = viewBottom + dp(24f)
+        revealTargets.filter { view ->
+            view in revealed && (view.bottom < leaveTop || view.top > leaveBottom)
+        }.forEach { view ->
             view.animate().cancel()
-            view.alpha = 1f
-            view.translationY = 0f
-            revealed.add(view)
+            view.alpha = 0f
+            view.translationY = dp(22f)
+            revealed.remove(view)
+        }
+
+        val newlyVisible = revealTargets.filter { view ->
+            view !in revealed && view.bottom > enterTop && view.top < enterBottom
         }
         if (newlyVisible.isEmpty()) return
         newlyVisible.forEachIndexed { index, view ->
