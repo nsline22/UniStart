@@ -173,7 +173,9 @@ class MainActivity : AppCompatActivity() {
                 }
                 navController.onPageSelected(tab)
                 if (position != 0) hideKeyboard()
-                fragmentAt(position)?.playEntrance()
+                // Settings replays from onResume, once per tab visit, so it
+                // is not restarted twice by both callbacks.
+                if (position != 2) fragmentAt(position)?.playEntrance()
             }
         })
 

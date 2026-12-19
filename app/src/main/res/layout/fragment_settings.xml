@@ -753,7 +753,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     app:fontFamily="@font/roboto_medium"
-                    android:text="UniStart v4.11"
+                    android:text="UniStart v5.0"
                     android:textColor="?attr/usLabel"
                     android:textSize="12sp" />
 

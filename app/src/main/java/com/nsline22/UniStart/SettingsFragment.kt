@@ -92,8 +92,17 @@ class SettingsFragment : Fragment(), AnimatedTab {
      */
     override fun playEntrance() {
         setupScrollReveal()
-        _binding?.settingsScroll?.post { revealVisible() }
+        // Replay on every return to the tab, just like Home. This is only
+        // called while Settings is the active page (onResume), never for the
+        // offscreen fragment.
+        for (view in revealTargets) {
+            view.animate().cancel()
+            view.alpha = 0f
+            view.translationY = dp(22f)
+        }
+        revealed.clear()
         revealVisible()
+        _binding?.settingsScroll?.post { revealVisible() }
     }
 
     private fun setupScrollReveal() {
