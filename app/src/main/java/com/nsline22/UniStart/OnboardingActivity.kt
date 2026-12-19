@@ -1,15 +1,10 @@
 package com.nsline22.UniStart
 
-import android.animation.ArgbEvaluator
-import android.animation.ValueAnimator
 import android.content.Intent
 import android.content.SharedPreferences
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
-import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.viewpager2.widget.ViewPager2
 import com.nsline22.UniStart.databinding.ActivityOnboardingBinding
 
@@ -18,9 +13,6 @@ class OnboardingActivity : AppCompatActivity() {
     private lateinit var binding: ActivityOnboardingBinding
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var viewPagerAdapter: OnboardingViewPagerAdapter
-    private val dots = mutableListOf<View>()
-    private val dotColors = mutableListOf<Int>()
-    private val dotAnimators = mutableListOf<ValueAnimator?>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyTheme(this)
@@ -40,7 +32,6 @@ class OnboardingActivity : AppCompatActivity() {
         }
 
         setupViewPager()
-        setupDots()
         setupListeners()
         updateButtonVisibility()
     }
@@ -55,73 +46,28 @@ class OnboardingActivity : AppCompatActivity() {
             val scale = 0.88f + (1f - distance) * 0.12f
             page.scaleX = scale
             page.scaleY = scale
-            page.translationX = -position * page.width * 0.12f
         }
 
+        binding.dotsView.setPageCount(viewPagerAdapter.itemCount)
+        binding.dotsView.setProgress(binding.viewPager.currentItem.toFloat())
+
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageScrolled(
+                position: Int,
+                positionOffset: Float,
+                positionOffsetPixels: Int
+            ) {
+                super.onPageScrolled(position, positionOffset, positionOffsetPixels)
+                // One round dot travels with the pages: position + offset spans 0..itemCount-1.
+                binding.dotsView.setProgress(position + positionOffset)
+            }
+
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
-                updateDots(position)
                 updateButtonVisibility()
                 if (position != 2) hideKeyboard()
             }
         })
-    }
-
-    private fun setupDots() {
-        dots.clear()
-        dotColors.clear()
-        dotAnimators.clear()
-        binding.dotsContainer.removeAllViews()
-
-        val inactiveColor = ThemeColors.color(this, R.attr.usDivider)
-        for (i in 0 until viewPagerAdapter.itemCount) {
-            val dot = View(this)
-            val size = resources.getDimensionPixelSize(R.dimen.dot_size)
-            val margin = resources.getDimensionPixelSize(R.dimen.dot_margin)
-            dot.layoutParams = LinearLayout.LayoutParams(size, size).apply {
-                setMargins(margin, 0, margin, 0)
-            }
-            dot.background = dotDrawable(inactiveColor)
-            dotColors.add(inactiveColor)
-            dotAnimators.add(null)
-            binding.dotsContainer.addView(dot)
-            dots.add(dot)
-        }
-        updateDots(0)
-    }
-
-    /** Dots morph like drops: color blends smoothly and the active one stretches. */
-    private fun updateDots(currentPosition: Int) {
-        val activeColor = ThemeColors.color(this, R.attr.usPrimary)
-        val inactiveColor = ThemeColors.color(this, R.attr.usDivider)
-        dots.forEachIndexed { index, dot ->
-            val isActive = index == currentPosition
-            val target = if (isActive) activeColor else inactiveColor
-            dotAnimators[index]?.cancel()
-            val colorAnimator = ValueAnimator.ofObject(ArgbEvaluator(), dotColors[index], target)
-            colorAnimator.duration = 300
-            colorAnimator.addUpdateListener {
-                val color = it.animatedValue as Int
-                dotColors[index] = color
-                (dot.background as? GradientDrawable)?.setColor(color)
-            }
-            colorAnimator.start()
-            dotAnimators[index] = colorAnimator
-
-            dot.animate().cancel()
-            dot.animate()
-                .scaleX(if (isActive) 1.85f else 1f)
-                .scaleY(if (isActive) 1f else 1f)
-                .setDuration(340)
-                .setInterpolator(android.view.animation.OvershootInterpolator(2.4f))
-                .start()
-        }
-    }
-
-    private fun dotDrawable(color: Int): GradientDrawable = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
-        setColor(color)
     }
 
     private fun setupListeners() {
@@ -229,5 +175,13 @@ class OnboardingActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         ThemeManager.applySystemBars(this)
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        // ViewPager2 restores its own page from saved state; mirror it on the indicator.
+        if (::viewPagerAdapter.isInitialized) {
+            binding.dotsView.setProgress(binding.viewPager.currentItem.toFloat())
+        }
     }
 }

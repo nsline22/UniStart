@@ -38,7 +38,7 @@ object TopToast {
             ellipsize = android.text.TextUtils.TruncateAt.END
             setTextColor(ThemeColors.color(context, R.attr.usOnGlass))
             textSize = 14f
-            typeface = ResourcesCompat.getFont(context, R.font.quicksand_medium) ?: Typeface.DEFAULT
+            typeface = ResourcesCompat.getFont(context, R.font.roboto_medium) ?: Typeface.DEFAULT
             includeFontPadding = false
             setLineSpacing(dp * 2f, 1f)
             setPadding((dp * 18).toInt(), (dp * 12).toInt(), (dp * 18).toInt(), (dp * 12).toInt())

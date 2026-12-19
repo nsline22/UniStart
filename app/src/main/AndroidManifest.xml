@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.BLUETOOTH"/>
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"/>
 
+    <!-- Direct Vibrator haptics (Feedback/Haptics) -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
+
     <!-- Location required for Bluetooth scanning on Android 6-11 -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>

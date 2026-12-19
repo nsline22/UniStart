@@ -18,7 +18,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            app:fontFamily="@font/quicksand_semibold"
+            app:fontFamily="@font/roboto_semibold"
             android:text="@string/choose_theme"
             android:textColor="?attr/usTitle"
             android:textSize="24sp" />
@@ -75,7 +75,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:fontFamily="@font/quicksand_medium"
+                    app:fontFamily="@font/roboto_medium"
                     android:text="@string/theme_legacy"
                     android:textColor="?attr/usTitle"
                     android:textSize="17sp" />
@@ -122,15 +122,14 @@
                 <View
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:background="@drawable/bg_swatch"
-                    android:backgroundTint="@color/stock_primary" />
+                    android:background="@drawable/bg_swatch_material" />
 
                 <View
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     android:layout_gravity="bottom|end"
                     android:background="@drawable/bg_swatch"
-                    android:backgroundTint="@color/stock_secondary" />
+                    android:backgroundTint="#10B981" />
             </FrameLayout>
 
             <LinearLayout
@@ -142,7 +141,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:fontFamily="@font/quicksand_medium"
+                    app:fontFamily="@font/roboto_medium"
                     android:text="@string/theme_material"
                     android:textColor="?attr/usTitle"
                     android:textSize="17sp" />
@@ -169,62 +168,5 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <!-- Material You / wallpaper colours -->
-        <LinearLayout
-            android:id="@+id/wallpaperBlock"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:background="@drawable/bg_card_group"
-            android:gravity="center_vertical"
-            android:minHeight="76dp"
-            android:orientation="horizontal"
-            android:paddingStart="18dp"
-            android:paddingEnd="14dp"
-            android:paddingTop="12dp"
-            android:paddingBottom="12dp">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:fontFamily="@font/quicksand_medium"
-                    android:text="@string/wallpaper_colors"
-                    android:textColor="?attr/usTitle"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:id="@+id/wallpaperNote"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/wallpaper_colors_sum"
-                    android:textColor="?attr/usLabel"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/onboardingWallpaperSwitch"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="false"
-                android:focusable="false" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/materialYouNote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:lineSpacingExtra="2dp"
-            android:text="@string/material_you_unavailable"
-            android:textColor="?attr/usLabel"
-            android:textSize="12sp"
-            android:visibility="gone" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

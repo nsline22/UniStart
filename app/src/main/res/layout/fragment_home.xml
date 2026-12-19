@@ -27,8 +27,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="16dp"
-                app:fontFamily="@font/quicksand_medium"
+                android:layout_marginTop="30dp"
+                app:fontFamily="@font/roboto_medium"
                 android:includeFontPadding="false"
                 android:letterSpacing="0.1"
                 android:text="--:--:--"
@@ -41,7 +41,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="5dp"
-                app:fontFamily="@font/quicksand_medium"
+                app:fontFamily="@font/roboto_medium"
                 android:includeFontPadding="false"
                 android:letterSpacing="0.1"
                 android:text="—/—"
@@ -200,16 +200,13 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Thin separator: controls above, telemetry below -->
-            <View
+            <!-- Short, soft separator: controls above, telemetry below -->
+            <com.nsline22.UniStart.SectionDividerView
                 android:id="@+id/sectionDivider"
                 android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="24dp"
-                android:layout_marginEnd="24dp"
+                android:layout_height="2dp"
                 android:layout_marginTop="10dp"
-                android:alpha="0.4"
-                android:background="?attr/usDivider" />
+                android:importantForAccessibility="no" />
 
             <!-- Engine temp | Street temp -->
             <LinearLayout
@@ -408,7 +405,7 @@
                         <View
                             android:id="@+id/connectionIndicator"
                             android:layout_width="10dp"
-                            android:layout_height="10dp"
+                            android:layout_height="3dp"
                             android:layout_gravity="center" />
                     </FrameLayout>
 
@@ -416,7 +413,7 @@
                         android:id="@+id/connectButtonText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        app:fontFamily="@font/quicksand_medium"
+                        app:fontFamily="@font/roboto_medium"
                         android:includeFontPadding="false"
                         android:text="@string/connect"
                         android:textColor="?attr/usOnPrimary"

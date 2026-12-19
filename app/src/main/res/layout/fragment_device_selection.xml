@@ -11,7 +11,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="32dp"
-        app:fontFamily="@font/quicksand_semibold"
+        app:fontFamily="@font/roboto_semibold"
         android:text="@string/select_device"
         android:textColor="?attr/usTitle"
         android:textSize="22sp" />
@@ -52,7 +52,7 @@
             android:text="@string/refresh"
             android:textColor="?attr/usOnPrimary"
             android:textSize="15sp"
-            app:fontFamily="@font/quicksand_medium" />
+            app:fontFamily="@font/roboto_medium" />
     </LinearLayout>
 
     <TextView

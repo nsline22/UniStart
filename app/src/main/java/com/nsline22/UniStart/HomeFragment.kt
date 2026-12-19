@@ -19,7 +19,6 @@ class HomeFragment : Fragment(), AnimatedTab {
 
     private var indicatorColor = 0
     private var indicatorPulse: ValueAnimator? = null
-    private var indicatorMode = -1
     private var unlockReset: Runnable? = null
     private var ledPulsing = false
 
@@ -67,9 +66,11 @@ class HomeFragment : Fragment(), AnimatedTab {
                 b.dateTextView,
                 b.rowIgnitionStarter,
                 b.rowLed,
+                b.sectionDivider,
                 b.rowTemps,
                 b.rowVoltageFuel,
-                b.connectButton
+                b.connectButton,
+                b.buttonU
             ),
             startDelay = 40,
             step = 55
@@ -83,13 +84,32 @@ class HomeFragment : Fragment(), AnimatedTab {
     private fun setupButtons() {
         UiAnim.bindPress(binding.connectButton)
         UiAnim.bindPress(binding.buttonU)
-        UiAnim.bindPress(binding.ignitionContainer, tiltTarget = binding.rowIgnitionStarter, tiltDegrees = -6f)
-        UiAnim.bindPress(binding.starterContainer, tiltTarget = binding.rowIgnitionStarter, tiltDegrees = 6f)
-        UiAnim.bindPress(binding.ledContainer, tiltTarget = binding.rowLed, tiltDegrees = -6f)
-        UiAnim.bindPress(binding.ledChangeButton, tiltTarget = binding.rowLed, tiltDegrees = 6f)
+        UiAnim.bindPress(
+            binding.ignitionContainer,
+            tiltTarget = binding.rowIgnitionStarter,
+            tiltDegrees = -6f,
+            sink = false
+        )
+        UiAnim.bindPress(
+            binding.starterContainer,
+            tiltTarget = binding.rowIgnitionStarter,
+            tiltDegrees = 6f,
+            sink = false
+        )
+        UiAnim.bindPress(
+            binding.ledContainer,
+            tiltTarget = binding.rowLed,
+            tiltDegrees = -6f,
+            sink = false
+        )
+        UiAnim.bindPress(
+            binding.ledChangeButton,
+            tiltTarget = binding.rowLed,
+            tiltDegrees = 6f,
+            sink = false
+        )
 
         binding.connectButton.setDebouncedClickListener(1200L) {
-            UiAnim.pressBounce(binding.connectButton)
             (activity as? MainActivity)?.toggleConnection()
         }
 
@@ -99,22 +119,18 @@ class HomeFragment : Fragment(), AnimatedTab {
         }
 
         binding.ignitionContainer.setOnClickListener {
-            UiAnim.pressBounce(binding.rowIgnitionStarter)
             (activity as? MainActivity)?.sendIgnition()
         }
 
         binding.starterContainer.setOnClickListener {
-            UiAnim.pressBounce(binding.rowIgnitionStarter)
             (activity as? MainActivity)?.sendStarter()
         }
 
         binding.ledContainer.setOnClickListener {
-            UiAnim.pressBounce(binding.rowLed)
             (activity as? MainActivity)?.toggleLed()
         }
 
         binding.ledChangeButton.setOnClickListener {
-            UiAnim.pressBounce(binding.rowLed)
             (activity as? MainActivity)?.toggleLed()
         }
     }
@@ -186,42 +202,31 @@ class HomeFragment : Fragment(), AnimatedTab {
     }
 
     private fun indicatorDrawable(color: Int): GradientDrawable = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = 2f * resources.displayMetrics.density
         setColor(color)
-        setStroke((2 * resources.displayMetrics.density).toInt(), android.graphics.Color.WHITE)
     }
 
     /**
-     * The center of the link icon blinks in the status color:
-     * connecting — fast, connected — gentle breathing, disconnected — slow.
-     * Only restarts when the state actually changes (status updates arrive every second).
+     * Only the connecting state blinks. Connected/disconnected show a steady
+     * colored dash in the middle of the link icon.
      */
     private fun updateIndicatorBlink(state: VehicleState) {
-        val mode = when {
-            state.connecting -> 1
-            state.connected -> 2
-            else -> 0
+        val bar = _binding?.connectionIndicator ?: return
+        if (!state.connecting) {
+            indicatorPulse?.cancel()
+            indicatorPulse = null
+            bar.alpha = 1f
+            return
         }
-        if (mode == indicatorMode && indicatorPulse?.isRunning == true) return
-        indicatorMode = mode
+        if (indicatorPulse?.isRunning == true) return
         indicatorPulse?.cancel()
-        val dot = _binding?.connectionIndicator ?: return
-        dot.alpha = 1f
-        val minAlpha = when (mode) {
-            1 -> 0.2f
-            2 -> 0.75f
-            else -> 0.3f
-        }
-        val duration = when (mode) {
-            1 -> 420L
-            2 -> 1500L
-            else -> 1100L
-        }
-        indicatorPulse = ValueAnimator.ofFloat(1f, minAlpha).apply {
-            this.duration = duration
+        bar.alpha = 1f
+        indicatorPulse = ValueAnimator.ofFloat(1f, 0.25f).apply {
+            duration = 460L
             repeatMode = ValueAnimator.REVERSE
             repeatCount = ValueAnimator.INFINITE
-            addUpdateListener { dot.alpha = it.animatedValue as Float }
+            addUpdateListener { bar.alpha = it.animatedValue as Float }
             start()
         }
     }

@@ -15,15 +15,15 @@
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="56dp"
         android:gravity="center"
         android:orientation="horizontal">
 
         <ImageView
             android:id="@+id/appLogo"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginEnd="8dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
             android:contentDescription="@string/app_name"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_appic"
@@ -36,9 +36,9 @@
             android:includeFontPadding="false"
             android:letterSpacing="0.01"
             android:text="@string/app_name"
-            android:textColor="?attr/usPrimaryBright"
-            android:textSize="26sp"
-            app:fontFamily="@font/quicksand_semibold" />
+            android:textColor="?attr/usClock"
+            android:textSize="22sp"
+            app:fontFamily="@font/roboto_medium" />
     </LinearLayout>
 
     <androidx.viewpager2.widget.ViewPager2

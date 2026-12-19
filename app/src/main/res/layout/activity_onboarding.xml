@@ -6,21 +6,19 @@
     android:background="?attr/usBackground"
     android:padding="24dp">
 
-    <LinearLayout
-        android:id="@+id/dotsContainer"
+    <com.nsline22.UniStart.OnboardingDotsView
+        android:id="@+id/dotsView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
-        android:layout_marginTop="24dp"
-        android:gravity="center"
-        android:orientation="horizontal" />
+        android:layout_marginTop="24dp" />
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPager"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_above="@+id/buttonContainer"
-        android:layout_below="@+id/dotsContainer"
+        android:layout_below="@+id/dotsView"
         android:layout_marginTop="20dp"
         android:layout_marginBottom="20dp" />
 
@@ -37,7 +35,7 @@
             style="@style/Widget.AppCompat.Button.Borderless"
             android:layout_width="wrap_content"
             android:layout_height="52dp"
-            app:fontFamily="@font/quicksand_medium"
+            app:fontFamily="@font/roboto_medium"
             android:letterSpacing="0.06"
             android:text="@string/back"
             android:textColor="?attr/usPrimary"
@@ -53,7 +51,7 @@
             android:layout_width="wrap_content"
             android:layout_height="52dp"
             android:background="@drawable/bg_button_filled"
-            app:fontFamily="@font/quicksand_medium"
+            app:fontFamily="@font/roboto_medium"
             android:letterSpacing="0.06"
             android:minWidth="132dp"
             android:paddingStart="28dp"

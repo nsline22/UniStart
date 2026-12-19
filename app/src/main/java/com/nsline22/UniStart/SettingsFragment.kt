@@ -30,6 +30,9 @@ class SettingsFragment : Fragment(), AnimatedTab {
     private val handler = Handler(Looper.getMainLooper())
     private var isPinVisible = false
     private var isPinClickEnabled = true
+    private val revealTargets = mutableListOf<View>()
+    private val revealed = mutableSetOf<View>()
+    private var revealSetup = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -48,6 +51,7 @@ class SettingsFragment : Fragment(), AnimatedTab {
         setupCurrentSettings()
         refreshThemeUi()
         refreshHapticsUi()
+        refreshSoundUi()
         playEntrance()
     }
 
@@ -63,8 +67,8 @@ class SettingsFragment : Fragment(), AnimatedTab {
             binding.addCardButton,
             binding.factoryResetButton,
             binding.themeStyleRow,
-            binding.wallpaperRow,
-            binding.hapticsRow
+            binding.hapticsRow,
+            binding.soundRow
         ).forEach { UiAnim.bindPress(it) }
     }
 
@@ -73,20 +77,76 @@ class SettingsFragment : Fragment(), AnimatedTab {
         setupCurrentSettings()
         refreshThemeUi()
         refreshHapticsUi()
+        refreshSoundUi()
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         handler.removeCallbacksAndMessages(null)
+        revealTargets.clear()
+        revealed.clear()
+        revealSetup = false
         _binding = null
     }
 
+    /**
+     * Settings items reveal as they scroll into view. Items already on screen
+     * appear staggered; the rest animate in when the user scrolls down.
+     */
     override fun playEntrance() {
-        val b = _binding ?: return
-        val container = b.settingsScroll.getChildAt(0) as? ViewGroup ?: return
-        val views = (0 until container.childCount).map { container.getChildAt(it) }
-        UiAnim.entrance(views, startDelay = 30, step = 36, fromY = 18f)
+        setupScrollReveal()
+        _binding?.settingsScroll?.post { revealVisible() }
+        revealVisible()
     }
+
+    private fun setupScrollReveal() {
+        val b = _binding ?: return
+        if (revealSetup) return
+        val container = b.settingsScroll.getChildAt(0) as? ViewGroup ?: return
+        for (i in 0 until container.childCount) {
+            val child = container.getChildAt(i)
+            child.alpha = 0f
+            child.translationY = dp(18f)
+            revealTargets.add(child)
+        }
+        b.settingsScroll.setOnScrollChangeListener { _, _, _, _, _ -> revealVisible() }
+        revealSetup = true
+    }
+
+    private fun revealVisible() {
+        val b = _binding ?: return
+        if (revealTargets.isEmpty()) return
+        val scroll = b.settingsScroll
+        val topEdge = scroll.scrollY - dp(40f)
+        val bottomEdge = scroll.scrollY + scroll.height + dp(40f)
+        val newlyVisible = revealTargets.filter { view ->
+            view !in revealed && view.bottom > topEdge && view.top < bottomEdge
+        }
+        // Items the user scrolled past very quickly should simply be visible
+        // already if they scroll back up.
+        revealTargets.filter { it !in revealed && it.bottom <= topEdge }.forEach { view ->
+            view.animate().cancel()
+            view.alpha = 1f
+            view.translationY = 0f
+            revealed.add(view)
+        }
+        if (newlyVisible.isEmpty()) return
+        newlyVisible.forEachIndexed { index, view ->
+            view.animate().cancel()
+            view.alpha = 0f
+            view.translationY = dp(18f)
+            view.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(index * 45L)
+                .setDuration(320)
+                .setInterpolator(android.view.animation.DecelerateInterpolator(1.5f))
+                .start()
+            revealed.add(view)
+        }
+    }
+
+    private fun dp(value: Float): Float = value * resources.displayMetrics.density
 
     // ======================================================================
     // Content
@@ -153,8 +213,8 @@ class SettingsFragment : Fragment(), AnimatedTab {
         binding.pinInfoContainer.setOnClickListener { togglePinVisibility() }
 
         binding.themeStyleRow.setOnClickListener { showThemeDialog() }
-        binding.wallpaperRow.setOnClickListener { toggleWallpaper() }
         binding.hapticsRow.setOnClickListener { toggleHaptics() }
+        binding.soundRow.setOnClickListener { toggleSound() }
 
         binding.signlink.setOnClickListener {
             try {
@@ -171,24 +231,9 @@ class SettingsFragment : Fragment(), AnimatedTab {
     private fun refreshThemeUi() {
         val b = _binding ?: return
         val isMaterial = ThemeManager.isMaterial(requireContext())
-        val supported = ThemeManager.materialYouSupported()
-
         b.themeStyleSummary.text = getString(
             if (isMaterial) R.string.theme_stock_summary else R.string.theme_legacy_summary
         )
-
-        val enabled = isMaterial && supported
-        b.wallpaperRow.isEnabled = enabled
-        b.wallpaperRow.alpha = if (enabled) 1f else 0.45f
-        b.wallpaperSwitch.isChecked = enabled && ThemeManager.wallpaperEnabled(requireContext())
-        b.wallpaperSwitch.isEnabled = enabled
-
-        b.wallpaperSummary.text = when {
-            !supported -> getString(R.string.theme_requires_12)
-            !isMaterial -> getString(R.string.wallpaper_colors_material_only)
-            ThemeManager.wallpaperEnabled(requireContext()) -> getString(R.string.wallpaper_colors_sum)
-            else -> getString(R.string.wallpaper_colors_blue)
-        }
     }
 
     private fun showThemeDialog() {
@@ -228,26 +273,25 @@ class SettingsFragment : Fragment(), AnimatedTab {
         val next = !Haptics.enabled(requireContext())
         Haptics.setEnabled(requireContext(), next)
         refreshHapticsUi()
-        if (next) Haptics.tap(binding.hapticsRow)
+        if (next) Feedback.tap(binding.hapticsRow)
     }
 
-    private fun toggleWallpaper() {
-        val supported = ThemeManager.materialYouSupported()
-        val isMaterial = ThemeManager.isMaterial(requireContext())
-
-        if (!supported) {
-            showMessage(getString(R.string.material_you_unavailable))
-            return
-        }
-        if (!isMaterial) {
-            showMessage("Wallpaper colors belong to the Material theme")
-            return
-        }
-        val next = !ThemeManager.wallpaperEnabled(requireContext())
-        ThemeManager.setWallpaper(requireContext(), next)
-        refreshThemeUi()
-        requireActivity().recreate()
+    private fun refreshSoundUi() {
+        val b = _binding ?: return
+        val enabled = Sounds.enabled(requireContext())
+        b.soundSwitch.isChecked = enabled
+        b.soundSummary.setText(
+            if (enabled) R.string.sound_feedback_sub else R.string.sound_feedback_off
+        )
     }
+
+    private fun toggleSound() {
+        val next = !Sounds.enabled(requireContext())
+        Sounds.setEnabled(requireContext(), next)
+        refreshSoundUi()
+        if (next) Feedback.tap(binding.soundRow)
+    }
+
 
     // ======================================================================
     // Dialogs
@@ -426,7 +470,7 @@ class SettingsFragment : Fragment(), AnimatedTab {
         dialog.window?.setBackgroundDrawable(background)
         dialog.window?.setDimAmount(0.55f)
         dialog.listView?.setOnTouchListener { v, event ->
-            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Haptics.tap(v)
+            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Feedback.tap(v)
             false
         }
         listOf(
@@ -435,7 +479,7 @@ class SettingsFragment : Fragment(), AnimatedTab {
             AlertDialog.BUTTON_NEUTRAL
         ).forEach { which ->
             dialog.getButton(which)?.setOnTouchListener { v, event ->
-                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Haptics.tap(v)
+                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Feedback.tap(v)
                 false
             }
         }

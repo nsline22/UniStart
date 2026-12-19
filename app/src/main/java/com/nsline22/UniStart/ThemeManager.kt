@@ -12,8 +12,8 @@ import com.google.android.material.color.DynamicColors
  * Two styles are available:
  *  - LEGACY   — blue accent, static. Used automatically on Android 7–11 (and
  *               selectable on 12+).
- *  - MATERIAL — Material/stock. On Android 12+ it can pull the accent colors
- *               from the wallpaper (Material You).
+ *  - MATERIAL — Material You: available on Android 12+ and always pulls its
+ *               accent colors from the wallpaper.
  *
  * Android 7–11 are forced to Legacy: Material You and the newer Material
  * components are not offered there. Light/dark always follows the system.
@@ -52,11 +52,11 @@ object ThemeManager {
     fun materialYouSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     /**
-     * Wallpaper colors are only meaningful for the stock theme on Android 12+.
-     * On older versions the flag is ignored (which also "forbids" Material You there).
+     * Material is only offered on Android 12+ and always follows the wallpaper
+     * colors (no blue fallback state).
      */
     fun wallpaperEnabled(context: Context): Boolean =
-        materialYouSupported() && isStock(context) && prefs(context).getBoolean(KEY_WALLPAPER, true)
+        materialYouSupported() && isMaterial(context)
 
     fun isLightTheme(context: Context): Boolean =
         (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) !=
@@ -68,9 +68,9 @@ object ThemeManager {
     /** Must be called before super.onCreate() so inflation uses the right palette. */
     fun applyTheme(activity: android.app.Activity) {
         activity.setTheme(themeRes(activity))
-        if (isStock(activity) && wallpaperEnabled(activity)) {
-            // Applies ThemeOverlay.Material3.DynamicColors.* (API 31+) which points the
-            // Material color roles at the wallpaper palette. Our ?attr/us* tokens follow.
+        if (isMaterial(activity)) {
+            // Material uses DynamicColors on every supported device (API 31+).
+            // Our ?attr/us* tokens follow the wallpaper palette.
             runCatching { DynamicColors.applyToActivityIfAvailable(activity) }
         }
     }

@@ -75,7 +75,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@null"
-            app:fontFamily="@font/quicksand"
+            app:fontFamily="@font/roboto"
             android:hint="@string/type_something"
             android:imeOptions="actionSend"
             android:importantForAutofill="no"

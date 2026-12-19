@@ -55,21 +55,29 @@ object UiAnim {
         view: View,
         target: View = view,
         tiltTarget: View? = null,
-        tiltDegrees: Float = 0f
+        tiltDegrees: Float = 0f,
+        sink: Boolean = true
     ) {
         view.setOnTouchListener { _, event ->
             if (!view.isEnabled) return@setOnTouchListener false
             when (event.actionMasked) {
                 android.view.MotionEvent.ACTION_DOWN -> {
                     Haptics.tap(view)
-                    animatePress(target, 0.94f, 0.82f, 70, DecelerateInterpolator())
+                    if (sink) {
+                        animatePress(target, 0.94f, 0.82f, 70, DecelerateInterpolator())
+                    }
                     if (tiltTarget != null) {
                         animateTilt(tiltTarget, tiltDegrees, 90, DecelerateInterpolator())
                     }
                 }
                 android.view.MotionEvent.ACTION_UP,
                 android.view.MotionEvent.ACTION_CANCEL -> {
-                    animatePress(target, 1f, 1f, 260, OvershootInterpolator(2.6f))
+                    if (event.actionMasked == android.view.MotionEvent.ACTION_UP) {
+                        Sounds.tap(view)
+                    }
+                    if (sink) {
+                        animatePress(target, 1f, 1f, 260, OvershootInterpolator(2.6f))
+                    }
                     if (tiltTarget != null) {
                         animateTilt(tiltTarget, 0f, 260, OvershootInterpolator(2.2f))
                     }

@@ -11,7 +11,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="32dp"
-        app:fontFamily="@font/quicksand_semibold"
+        app:fontFamily="@font/roboto_semibold"
         android:text="@string/set_pin"
         android:textColor="?attr/usTitle"
         android:textSize="22sp" />
@@ -22,7 +22,7 @@
         android:layout_height="56dp"
         android:layout_marginBottom="24dp"
         android:background="@drawable/edittext_background"
-        app:fontFamily="@font/quicksand_medium"
+        app:fontFamily="@font/roboto_medium"
         android:gravity="center"
         android:hint="@string/pin"
         android:imeOptions="actionDone"

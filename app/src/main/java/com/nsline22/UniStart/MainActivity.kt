@@ -15,11 +15,17 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.ViewTreeObserver
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsAnimationCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.nsline22.UniStart.databinding.ActivityMainBinding
@@ -30,6 +36,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.UUID
+import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
 
@@ -47,6 +54,26 @@ class MainActivity : AppCompatActivity() {
     private var isConnecting = false
     private var keyboardVisible = false
     private var navHeightAnimator: ValueAnimator? = null
+
+    // API 30+ keyboard/insets animation state. On older versions the legacy
+    // global-layout watcher below drives the bottom nav on its own.
+    private lateinit var insetHost: View
+    private var legacyKeyboardLayoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
+    private var pagerProgress = 1f
+    private var navFullHeight = 0
+    private var currentImeBottom = 0
+    private var currentNavHeight = 0
+    private var targetImeBottom = 0
+    private var preparedImeAnimation: WindowInsetsAnimationCompat? = null
+    private var pendingTargetInsets: WindowInsetsCompat? = null
+    private var pendingImeStartBottom = 0
+    private var pendingNavStartHeight = 0
+    private var activeImeAnimation: WindowInsetsAnimationCompat? = null
+    private var imeAnimStartBottom = 0
+    private var imeAnimEndBottom = 0
+    private var navAnimStartHeight = 0
+    private var navAnimEndHeight = 0
+    private var imeAnimEndInsets: WindowInsetsCompat? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private val statusUpdateInterval = 1000L
@@ -83,10 +110,19 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyTheme(this)
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // Draw behind the system bars; the root padding applied in
+            // setupAnimatedKeyboardWatcher() keeps the content clear of them.
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+        }
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         ThemeManager.applySystemBars(this)
+
+        navFullHeight = binding.bottomNav.bottomNavRoot.layoutParams.height
+            .takeIf { it > 0 } ?: dp(76)
+        currentNavHeight = navFullHeight
 
         instance = this
         sharedPreferences = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -111,7 +147,6 @@ class MainActivity : AppCompatActivity() {
             val scale = 0.92f + (1f - distance) * 0.08f
             page.scaleX = scale
             page.scaleY = scale
-            page.translationX = -position * page.width * 0.1f
         }
 
         navController = BottomNavController(this, binding.bottomNav) { tab ->
@@ -126,7 +161,8 @@ class MainActivity : AppCompatActivity() {
                 positionOffset: Float,
                 positionOffsetPixels: Int
             ) {
-                navController.setProgress(position + positionOffset)
+                pagerProgress = position + positionOffset
+                navController.setProgress(pagerProgress)
             }
 
             override fun onPageSelected(position: Int) {
@@ -147,7 +183,8 @@ class MainActivity : AppCompatActivity() {
         }
         binding.viewPager.post {
             val page = binding.viewPager.currentItem
-            navController.setProgress(page.toFloat())
+            pagerProgress = page.toFloat()
+            navController.setProgress(pagerProgress)
         }
     }
 
@@ -178,12 +215,287 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ======================================================================
-    // Keyboard: the bottom nav smoothly collapses, the log panel gets the space
+    // Keyboard: on API 30+ the bottom nav and the Logs input row follow the
+    // animated IME insets together. API 24-29 keeps the legacy layout fallback.
     // ======================================================================
 
     private fun setupKeyboardWatcher() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            setupAnimatedKeyboardWatcher()
+        } else {
+            setupLegacyKeyboardWatcher()
+        }
+    }
+
+    /**
+     * API 30+: draw edge-to-edge and drive the root padding + bottom nav height
+     * from the animated IME insets. The Logs input row then moves in one motion
+     * with the keyboard instead of jumping when the window resizes and moving
+     * again when the bottom nav collapses.
+     */
+    private fun setupAnimatedKeyboardWatcher() {
+        // Pad the AppCompat content container rather than mainRoot: overlays added
+        // directly to android.R.id.content (TopToast) then stay clear of the status
+        // bar as well, exactly like they did before going edge-to-edge.
+        val root = findViewById<View>(android.R.id.content) ?: binding.mainRoot
+        insetHost = root
+
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            handleWindowInsets(insets)
+            // This container owns the system-bar/IME avoidance for its whole
+            // subtree, so descendants must not apply the same insets again.
+            WindowInsetsCompat.CONSUMED
+        }
+
+        ViewCompat.setWindowInsetsAnimationCallback(
+            root,
+            object : WindowInsetsAnimationCompat.Callback(
+                WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_STOP
+            ) {
+                override fun onPrepare(animation: WindowInsetsAnimationCompat) {
+                    if (!isImeAnimation(animation)) return
+                    // Record what is on screen now. The animation's end state is
+                    // delivered to onApplyWindowInsets right after this callback.
+                    preparedImeAnimation = animation
+                    activeImeAnimation = null
+                    pendingTargetInsets = null
+                    pendingImeStartBottom = currentImeBottom
+                    pendingNavStartHeight = currentNavHeight
+                }
+
+                override fun onStart(
+                    animation: WindowInsetsAnimationCompat,
+                    bounds: WindowInsetsAnimationCompat.BoundsCompat
+                ): WindowInsetsAnimationCompat.BoundsCompat {
+                    if (!isImeAnimation(animation)) return bounds
+
+                    val startFromPrepared = preparedImeAnimation === animation
+                    val endInsets = pendingTargetInsets
+                    val endIme = endInsets?.let { imeBottomOf(it) }
+                        ?: ViewCompat.getRootWindowInsets(root)?.let { imeBottomOf(it) }
+                        ?: targetImeBottom
+                    targetImeBottom = endIme
+
+                    imeAnimStartBottom =
+                        if (startFromPrepared) pendingImeStartBottom else currentImeBottom
+                    navAnimStartHeight =
+                        if (startFromPrepared) pendingNavStartHeight else currentNavHeight
+                    imeAnimEndBottom = endIme
+                    navAnimEndHeight = if (endIme > 0) 0 else navFullHeight
+                    imeAnimEndInsets = endInsets
+
+                    preparedImeAnimation = null
+                    pendingTargetInsets = null
+                    activeImeAnimation = animation
+                    return bounds
+                }
+
+                override fun onProgress(
+                    insets: WindowInsetsCompat,
+                    runningAnimations: MutableList<WindowInsetsAnimationCompat>
+                ): WindowInsetsCompat {
+                    val animation = activeImeAnimation ?: return insets
+                    if (runningAnimations.none { it === animation }) return insets
+
+                    val imeNow = imeBottomOf(insets)
+                    val span = imeAnimEndBottom - imeAnimStartBottom
+                    val fraction = if (span != 0) {
+                        ((imeNow - imeAnimStartBottom).toFloat() / span).coerceIn(0f, 1f)
+                    } else {
+                        1f
+                    }
+                    val interpolatedNav = (navAnimStartHeight +
+                        (navAnimEndHeight - navAnimStartHeight) * fraction).roundToInt()
+                    // The keyboard reaches the bottom nav before it reaches the pages:
+                    // never let the nav's top (the input row's anchor) move down while
+                    // the IME is still rising, so the Logs input row only ever moves up.
+                    val minNav = minNavHeight(imeNow, safeBarsOf(insets).bottom)
+                    applyImeFrame(
+                        insets = insets,
+                        imeBottom = imeNow,
+                        navHeight = maxOf(interpolatedNav, minNav),
+                        keyboardShownTarget = imeAnimEndBottom > 0
+                    )
+                    keyboardVisible = imeNow > 0
+                    return insets
+                }
+
+                override fun onEnd(animation: WindowInsetsAnimationCompat) {
+                    if (!isImeAnimation(animation)) return
+                    when {
+                        animation === activeImeAnimation -> finishImeAnimation()
+                        animation === preparedImeAnimation -> {
+                            // Cancelled before it started: the layout never left the
+                            // start state, so there is nothing to undo.
+                            preparedImeAnimation = null
+                            pendingTargetInsets = null
+                        }
+                    }
+                }
+            }
+        )
+    }
+
+    /** Static / settled insets: apply the final state immediately. */
+    private fun handleWindowInsets(insets: WindowInsetsCompat) {
+        val imeBottom = imeBottomOf(insets)
+        targetImeBottom = imeBottom
+
+        val pending = preparedImeAnimation
+        if (pending != null) {
+            // End state of a keyboard animation about to start. Keep the current
+            // layout until onStart/onProgress drive it frame by frame.
+            pendingTargetInsets = insets
+            // API 30 can cancel an animation between onPrepare and onStart without
+            // dispatching onEnd. If that happens, settle on the end state.
+            insetHost.post {
+                if (preparedImeAnimation === pending &&
+                    activeImeAnimation == null &&
+                    pendingTargetInsets === insets
+                ) {
+                    preparedImeAnimation = null
+                    pendingTargetInsets = null
+                    applyStaticInsets(insets)
+                }
+            }
+            return
+        }
+
+        // No animation is running (or one was cancelled without onEnd and the
+        // window has settled): apply the state immediately.
+        activeImeAnimation = null
+        pendingTargetInsets = null
+        imeAnimEndInsets = null
+        applyStaticInsets(insets)
+    }
+
+    private fun applyStaticInsets(insets: WindowInsetsCompat) {
+        val imeBottom = imeBottomOf(insets)
+        applySafeInsets(insets, imeBottom)
+        val keyboardShown = imeBottom > 0
+        val navHeight = if (keyboardShown) {
+            minNavHeight(imeBottom, safeBarsOf(insets).bottom)
+        } else {
+            navFullHeight
+        }
+        applyNavState(height = navHeight, collapse = keyboardShown)
+        currentImeBottom = imeBottom
+        keyboardVisible = keyboardShown
+    }
+
+    private fun applyImeFrame(
+        insets: WindowInsetsCompat,
+        imeBottom: Int,
+        navHeight: Int,
+        keyboardShownTarget: Boolean
+    ) {
+        applySafeInsets(insets, imeBottom)
+        applyNavState(navHeight, collapse = keyboardShownTarget)
+        currentImeBottom = imeBottom
+    }
+
+    /** Root padding: status bar/cutout on top, nav bar or animated IME at the bottom. */
+    private fun applySafeInsets(insets: WindowInsetsCompat, imeBottom: Int) {
+        val bars = safeBarsOf(insets)
+        val root = insetHost
+        val bottom = maxOf(bars.bottom, imeBottom)
+        if (root.paddingLeft != bars.left || root.paddingTop != bars.top ||
+            root.paddingRight != bars.right || root.paddingBottom != bottom
+        ) {
+            root.setPadding(bars.left, bars.top, bars.right, bottom)
+        }
+    }
+
+    private fun safeBarsOf(insets: WindowInsetsCompat) = insets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+    )
+
+    /**
+     * Smallest bottom-nav height that keeps the pages' bottom edge (the nav's top)
+     * from moving down below its resting position for this IME height. Without it
+     * the nav would start collapsing while the IME only covers the system nav bar,
+     * briefly dragging the Logs input row down before the keyboard pushes it up.
+     */
+    private fun minNavHeight(imeBottom: Int, barsBottom: Int): Int =
+        (navFullHeight - maxOf(0, imeBottom - barsBottom)).coerceAtLeast(0)
+
+    /**
+     * The bottom nav gives its 76dp to the pages while the keyboard is open.
+     * Height is interpolated with the IME animation so the Logs input row moves
+     * in one continuous motion.
+     */
+    private fun applyNavState(height: Int, collapse: Boolean) {
+        val nav = binding.bottomNav.bottomNavRoot
+        val clamped = height.coerceIn(0, navFullHeight)
+        val wasGone = nav.visibility != View.VISIBLE
+
+        if (clamped > 0 || !collapse) {
+            if (wasGone) {
+                nav.visibility = View.VISIBLE
+                // While the nav was GONE its pager progress updates were skipped;
+                // re-sync the pill/selection once it has been laid out again.
+                syncBottomNavAfterLayout()
+            }
+        }
+        if (nav.layoutParams.height != clamped) {
+            nav.layoutParams.height = clamped
+            nav.requestLayout()
+        }
+        currentNavHeight = clamped
+        if (clamped == 0 && collapse) {
+            nav.visibility = View.GONE
+        }
+    }
+
+    private fun finishImeAnimation() {
+        val endReached = currentImeBottom == imeAnimEndBottom
+        if (endReached) {
+            // onProgress normally lands exactly on the end frame; snap here so a
+            // dropped final progress callback cannot leave a few pixels behind.
+            val endInsets = imeAnimEndInsets
+            if (endInsets != null) {
+                applySafeInsets(endInsets, imeAnimEndBottom)
+                val barsBottom = safeBarsOf(endInsets).bottom
+                applyNavState(
+                    maxOf(navAnimEndHeight, minNavHeight(imeAnimEndBottom, barsBottom)),
+                    collapse = imeAnimEndBottom > 0
+                )
+            } else {
+                applyNavState(navAnimEndHeight, collapse = imeAnimEndBottom > 0)
+            }
+        } else {
+            // Interrupted mid-flight: keep the current frame; the next animation
+            // or the settled WindowInsets dispatch takes over.
+            applyNavState(currentNavHeight, collapse = currentImeBottom > 0)
+        }
+        keyboardVisible = currentImeBottom > 0
+        targetImeBottom = currentImeBottom
+        activeImeAnimation = null
+        preparedImeAnimation = null
+        pendingTargetInsets = null
+        imeAnimEndInsets = null
+    }
+
+    private fun syncBottomNavAfterLayout() {
+        if (!::navController.isInitialized) return
+        binding.bottomNav.bottomNavRoot.doOnLayout {
+            if (::navController.isInitialized) navController.setProgress(pagerProgress)
+        }
+    }
+
+    private fun imeBottomOf(insets: WindowInsetsCompat): Int =
+        insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+
+    private fun isImeAnimation(animation: WindowInsetsAnimationCompat): Boolean =
+        (animation.typeMask and WindowInsetsCompat.Type.ime()) != 0
+
+    /**
+     * API 24-29 fallback: the window still resizes for the keyboard (adjustResize)
+     * and the legacy visible-frame check collapses/expands the bottom nav.
+     */
+    private fun setupLegacyKeyboardWatcher() {
         val root = binding.mainRoot
-        root.viewTreeObserver.addOnGlobalLayoutListener {
+        val listener = ViewTreeObserver.OnGlobalLayoutListener {
             val visibleFrame = Rect()
             root.getWindowVisibleDisplayFrame(visibleFrame)
             val diff = root.rootView.height - visibleFrame.bottom
@@ -193,13 +505,15 @@ class MainActivity : AppCompatActivity() {
                 animateBottomNav(!visible)
             }
         }
+        legacyKeyboardLayoutListener = listener
+        root.viewTreeObserver.addOnGlobalLayoutListener(listener)
     }
 
     private fun animateBottomNav(visible: Boolean) {
         val nav = binding.bottomNav.bottomNavRoot
         navHeightAnimator?.cancel()
 
-        val targetHeight = dp(76)
+        val targetHeight = navFullHeight
         val from = if (nav.visibility == View.VISIBLE) nav.height else 0
         val to = if (visible) targetHeight else 0
 
@@ -218,7 +532,7 @@ class MainActivity : AppCompatActivity() {
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
                     if (visible) {
-                        nav.layoutParams = nav.layoutParams.apply { height = dp(76) }
+                        nav.layoutParams = nav.layoutParams.apply { height = targetHeight }
                         nav.requestLayout()
                         nav.alpha = 1f
                     } else {
@@ -326,7 +640,7 @@ class MainActivity : AppCompatActivity() {
             androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE
         ).forEach { which ->
             dialog.getButton(which)?.setOnTouchListener { v, event ->
-                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Haptics.tap(v)
+                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Feedback.tap(v)
                 false
             }
         }
@@ -611,6 +925,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        navHeightAnimator?.cancel()
+        legacyKeyboardLayoutListener?.let {
+            binding.mainRoot.viewTreeObserver.removeOnGlobalLayoutListener(it)
+        }
+        legacyKeyboardLayoutListener = null
         super.onDestroy()
         instance = null
         disconnectBluetooth(showToast = false)

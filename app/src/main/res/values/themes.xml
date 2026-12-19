@@ -9,8 +9,8 @@
         <item name="android:statusBarColor">?attr/usBackground</item>
         <item name="android:navigationBarColor">?attr/usSurface</item>
         <item name="android:textColorHighlight">?attr/usNavPill</item>
-        <item name="app:fontFamily">@font/quicksand</item>
-        <item name="fontFamily">@font/quicksand</item>
+        <item name="app:fontFamily">@font/roboto</item>
+        <item name="fontFamily">@font/roboto</item>
         <item name="android:textViewStyle">@style/Widget.UniStart.TextView</item>
         <item name="editTextStyle">@style/EditTextStyle</item>
 
@@ -92,48 +92,48 @@
 
     <!-- ============================ Typography ============================ -->
     <style name="Widget.UniStart.TextView" parent="android:Widget.Material.TextView">
-        <item name="app:fontFamily">@font/quicksand</item>
+        <item name="app:fontFamily">@font/roboto</item>
         <item name="android:textColor">?attr/usTitle</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Text.UniStart.Section" parent="">
-        <item name="app:fontFamily">@font/quicksand_medium</item>
+        <item name="app:fontFamily">@font/roboto_medium</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textColor">?attr/usSection</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Text.UniStart.CardTitle" parent="">
-        <item name="app:fontFamily">@font/quicksand_medium</item>
+        <item name="app:fontFamily">@font/roboto_medium</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textColor">?attr/usTitle</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Text.UniStart.CardSubtitle" parent="">
-        <item name="app:fontFamily">@font/quicksand</item>
+        <item name="app:fontFamily">@font/roboto</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">?attr/usLabel</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Text.UniStart.PillLabel" parent="">
-        <item name="app:fontFamily">@font/quicksand</item>
+        <item name="app:fontFamily">@font/roboto</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">?attr/usLabel</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Text.UniStart.PillValue" parent="">
-        <item name="app:fontFamily">@font/quicksand_medium</item>
+        <item name="app:fontFamily">@font/roboto_medium</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textColor">?attr/usPrimarySoft</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Text.UniStart.NavLabel" parent="">
-        <item name="app:fontFamily">@font/quicksand</item>
+        <item name="app:fontFamily">@font/roboto</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">?attr/usNavInactive</item>
         <item name="android:paddingBottom">2dp</item>
@@ -141,7 +141,7 @@
     </style>
 
     <style name="Text.UniStart.Beta" parent="">
-        <item name="app:fontFamily">@font/quicksand_medium</item>
+        <item name="app:fontFamily">@font/roboto_medium</item>
         <item name="android:textSize">9sp</item>
         <item name="android:textColor">?attr/usBetaText</item>
         <item name="android:background">@drawable/bg_beta_badge</item>
@@ -154,7 +154,7 @@
 
     <!-- ============================== Inputs ============================== -->
     <style name="EditTextStyle" parent="Widget.AppCompat.EditText">
-        <item name="app:fontFamily">@font/quicksand</item>
+        <item name="app:fontFamily">@font/roboto</item>
         <item name="android:background">@null</item>
         <item name="android:textColorHint">?attr/usLabel</item>
         <item name="android:textColor">?attr/usTitle</item>
