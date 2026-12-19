@@ -12,8 +12,8 @@ android {
         applicationId = "com.nsline22.UniStart"
         minSdk = 24
         targetSdk = 34
-        versionCode = 12
-        versionName = "5.0.1"
+        versionCode = 13
+        versionName = "5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

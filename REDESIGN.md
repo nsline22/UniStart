@@ -1,11 +1,8 @@
-# UniStart 5.0.1 — Settings как Home и аккуратный ignition
+# UniStart 5.0 — Settings как Home и аккуратный ignition
 
 Апдейт поверх 4.11. Анимация появления Settings теперь, как и Home,
 проигрывается каждый раз при возврате на вкладку; ignition-ключ уменьшен;
 остальные изменения 4.10–4.11 сохранены.
-
-**5.0.1:** в voltage без данных теперь `— V` (с пробелом, как в остальных
-плейсхолдерах). Версия 5.0.1 (versionCode 12).
 
 ## Home
 
@@ -18,7 +15,7 @@
   концом; после кропа уменьшен до 85% (scale 0.85), чтобы не доминировать над
   остальными 16dp-иконками. Толщина штриха компенсирована.
 - Street Temp — градусник; Fuel Level — капля; Starter — молния.
-- Voltage без данных: **`—V`**; LED-точка у Tap to Change статичная.
+- Voltage без данных: **`— V`** (с пробелом); LED-точка у Tap to Change статичная.
 - Tap to Change — заглушка: **SOON** в подписи + тост «Tap to Change is in
   development»; LED не переключает.
 - Индикатор Connect — центральная чёрточка Link, красный ярче (`#FF5C68`),
@@ -76,7 +73,7 @@
 
 ## Совместимость
 
-- `minSdk 24`, `targetSdk 34`, Material 1.11. Версия **5.0.1** (versionCode 12).
+- `minSdk 24`, `targetSdk 34`, Material 1.11. Версия **5.0** (versionCode 13).
 - 7–11: принудительный Legacy, Material/обои недоступны.
 - Реальный запуск проверен на Android 17: иконки, SOON, reset-диалог, haptic
   12 ms / 0.27, тень, Settings reveal (повтор и при скролле вверх, и при возврате на вкладку), Logs/nav/Device, обе темы и онбординг.
@@ -89,4 +86,4 @@
 ```
 
 Debug-APK: `app/build/outputs/apk/debug/app-debug.apk` (в корне —
-`UniStart-5.0.1-debug.apk`).
+`UniStart-5.0-debug.apk`).
