@@ -47,24 +47,31 @@
             android:orientation="horizontal"
             android:padding="16dp">
 
-            <FrameLayout
+            <LinearLayout
                 android:layout_width="46dp"
                 android:layout_height="46dp"
-                android:layout_marginEnd="16dp">
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_theme_icon_legacy"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:orientation="vertical">
 
-                <View
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_swatch"
-                    android:backgroundTint="@color/stock_primary" />
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_android_head" />
 
-                <View
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_gravity="bottom|end"
-                    android:background="@drawable/bg_swatch"
-                    android:backgroundTint="@color/stock_secondary" />
-            </FrameLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:letterSpacing="0.04"
+                    android:text="7–11"
+                    android:textColor="#FFFFFF"
+                    android:textSize="9sp"
+                    app:fontFamily="@font/roboto_semibold" />
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -114,23 +121,18 @@
             android:orientation="horizontal"
             android:padding="16dp">
 
-            <FrameLayout
+            <TextView
                 android:layout_width="46dp"
                 android:layout_height="46dp"
-                android:layout_marginEnd="16dp">
-
-                <View
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_swatch_material" />
-
-                <View
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_gravity="bottom|end"
-                    android:background="@drawable/bg_swatch"
-                    android:backgroundTint="#10B981" />
-            </FrameLayout>
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_theme_icon_material"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:text="MD"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                app:fontFamily="@font/roboto_semibold" />
 
             <LinearLayout
                 android:layout_width="0dp"

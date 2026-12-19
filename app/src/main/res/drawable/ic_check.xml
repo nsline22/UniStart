@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="?attr/usOnPrimary"
-        android:pathData="M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41,-1.41z" />
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Check mark drawn as a stroke. It sits on the filled bg_check_circle, so
+         it keeps the on-primary colour instead of usPrimary. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="?attr/usOnPrimary"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M5.2,12.4 L9.8,17 L18.8,7.2" />
 </vector>

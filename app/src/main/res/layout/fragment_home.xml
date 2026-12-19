@@ -191,12 +191,29 @@
                         android:layout_marginEnd="10dp"
                         android:background="@drawable/led_dot" />
 
-                    <TextView
-                        style="@style/Text.UniStart.PillLabel"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:lineSpacingExtra="2dp"
-                        android:text="@string/tap_to_change" />
+                        android:gravity="center_vertical"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Text.UniStart.PillLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:lineSpacingExtra="2dp"
+                            android:text="@string/tap_to_change" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:letterSpacing="0.08"
+                            android:text="@string/soon"
+                            android:textColor="?attr/usPrimaryBright"
+                            android:textSize="9sp"
+                            app:fontFamily="@font/roboto_semibold" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
@@ -263,7 +280,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/street_temp"
-                        android:drawableStart="@drawable/ic_sun"
+                        android:drawableStart="@drawable/ic_thermometer"
                         android:drawablePadding="6dp"
                         android:drawableTint="?attr/usLabel"
                         android:gravity="center" />
@@ -312,7 +329,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="0.0V" />
+                        android:text="—V" />
                 </LinearLayout>
 
                 <View

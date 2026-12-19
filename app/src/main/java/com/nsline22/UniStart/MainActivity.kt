@@ -640,7 +640,7 @@ class MainActivity : AppCompatActivity() {
             androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE
         ).forEach { which ->
             dialog.getButton(which)?.setOnTouchListener { v, event ->
-                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Feedback.tap(v)
+                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Haptics.tap(v)
                 false
             }
         }

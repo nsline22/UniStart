@@ -72,9 +72,6 @@ object UiAnim {
                 }
                 android.view.MotionEvent.ACTION_UP,
                 android.view.MotionEvent.ACTION_CANCEL -> {
-                    if (event.actionMasked == android.view.MotionEvent.ACTION_UP) {
-                        Sounds.tap(view)
-                    }
                     if (sink) {
                         animatePress(target, 1f, 1f, 260, OvershootInterpolator(2.6f))
                     }

@@ -5,6 +5,7 @@
          Palette lives in the Brand/Stock themes below.
          ================================================================== -->
     <style name="Theme.UniStart" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:soundEffectsEnabled">false</item>
         <item name="android:windowBackground">?attr/usBackground</item>
         <item name="android:statusBarColor">?attr/usBackground</item>
         <item name="android:navigationBarColor">?attr/usSurface</item>

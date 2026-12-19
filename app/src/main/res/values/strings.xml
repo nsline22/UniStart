@@ -28,6 +28,8 @@
     <string name="starter">Starter</string>
     <string name="led">LED</string>
     <string name="tap_to_change">Tap to\nChange</string>
+    <string name="tap_to_change_soon">Tap to Change is in development</string>
+    <string name="soon">SOON</string>
     <string name="engine_temp">Engine Temp</string>
     <string name="street_temp">Street Temp</string>
     <string name="voltage">Voltage</string>
@@ -63,9 +65,6 @@
     <string name="haptic_feedback">Haptic feedback</string>
     <string name="haptic_feedback_sub">Vibration on button press</string>
     <string name="haptic_feedback_off">Off</string>
-    <string name="sound_feedback">Sound feedback</string>
-    <string name="sound_feedback_sub">Click sound on button press</string>
-    <string name="sound_feedback_off">Off</string>
     <string name="theme">Theme</string>
     <string name="wallpaper_colors">Wallpaper colors</string>
     <string name="choose_theme">Choose your theme</string>

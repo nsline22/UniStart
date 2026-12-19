@@ -45,7 +45,7 @@ class BottomNavController(
     }
 
     private fun select(tab: Tab) {
-        Feedback.tap(nav.bottomNavRoot)
+        Haptics.tap(nav.bottomNavRoot)
         UiAnim.pressBounce(icons[tab.index])
         onSelect(tab)
     }

@@ -7,6 +7,5 @@ class UniStartApp : Application() {
         super.onCreate()
         // AppCompat reads the night mode before the first activity is created.
         ThemeManager.applyNightMode(this)
-        Sounds.warmUp(this)
     }
 }

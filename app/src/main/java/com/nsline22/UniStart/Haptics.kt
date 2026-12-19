@@ -46,15 +46,15 @@ object Haptics {
                     val attributes = VibrationAttributes.Builder()
                         .setUsage(VibrationAttributes.USAGE_HARDWARE_FEEDBACK)
                         .build()
-                    vibrator.vibrate(VibrationEffect.createOneShot(32L, 180), attributes)
+                    vibrator.vibrate(VibrationEffect.createOneShot(20L, 120), attributes)
                 }
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.O -> {
                     val attributes = AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                         .build()
-                    vibrator.vibrate(VibrationEffect.createOneShot(32L, 180), attributes)
+                    vibrator.vibrate(VibrationEffect.createOneShot(20L, 120), attributes)
                 }
-                else -> vibrator.vibrate(32L)
+                else -> vibrator.vibrate(20L)
             }
         } catch (_: Exception) {
             // Some devices can reject vibration (e.g. restricted profile).

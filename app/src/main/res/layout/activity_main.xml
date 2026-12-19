@@ -41,12 +41,26 @@
             app:fontFamily="@font/roboto_medium" />
     </LinearLayout>
 
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/viewPager"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:overScrollMode="never" />
+        android:layout_weight="1">
+
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/viewPager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:overScrollMode="never" />
+
+        <com.nsline22.UniStart.TopBarFadeView
+            android:id="@+id/topBarFade"
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:layout_gravity="top"
+            android:clickable="false"
+            android:focusable="false"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
 
     <include
         android:id="@+id/bottomNav"

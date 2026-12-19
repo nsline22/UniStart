@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.AnimationUtils
 import androidx.fragment.app.Fragment
 import com.nsline22.UniStart.databinding.FragmentHomeBinding
 import java.util.Locale
@@ -20,7 +19,6 @@ class HomeFragment : Fragment(), AnimatedTab {
     private var indicatorColor = 0
     private var indicatorPulse: ValueAnimator? = null
     private var unlockReset: Runnable? = null
-    private var ledPulsing = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -131,7 +129,7 @@ class HomeFragment : Fragment(), AnimatedTab {
         }
 
         binding.ledChangeButton.setOnClickListener {
-            (activity as? MainActivity)?.toggleLed()
+            showMessage(getString(R.string.tap_to_change_soon))
         }
     }
 
@@ -147,11 +145,10 @@ class HomeFragment : Fragment(), AnimatedTab {
         UiAnim.setTextSlide(b.ignitionStatus, if (state.ignitionOn == true) "ON" else "OFF")
         UiAnim.setTextSlide(b.starterStatus, if (state.starterOn == true) "ON" else "OFF")
         UiAnim.setTextSlide(b.ledStatus, if (state.ledOn == true) "ON" else "OFF")
-        setLedDotActive(state.ledOn == true)
 
         state.voltage?.let { value ->
             UiAnim.setTextSlide(b.voltageStatus, String.format(Locale.US, "%.1fV", value))
-        } ?: UiAnim.setTextSlide(b.voltageStatus, "0.0V")
+        } ?: UiAnim.setTextSlide(b.voltageStatus, "—V")
 
         renderTemperature(b.engineTempStatus, state.engineTemp)
         renderTemperature(b.streetTempStatus, state.streetTemp)
@@ -228,18 +225,6 @@ class HomeFragment : Fragment(), AnimatedTab {
             repeatCount = ValueAnimator.INFINITE
             addUpdateListener { bar.alpha = it.animatedValue as Float }
             start()
-        }
-    }
-
-    private fun setLedDotActive(active: Boolean) {
-        val b = _binding ?: return
-        if (active == ledPulsing) return
-        ledPulsing = active
-        b.ledDot.clearAnimation()
-        if (active) {
-            b.ledDot.startAnimation(AnimationUtils.loadAnimation(requireContext(), R.anim.us_pulse))
-        } else {
-            b.ledDot.alpha = 1f
         }
     }
 

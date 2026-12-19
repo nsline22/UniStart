@@ -51,8 +51,6 @@ class SettingsFragment : Fragment(), AnimatedTab {
         setupCurrentSettings()
         refreshThemeUi()
         refreshHapticsUi()
-        refreshSoundUi()
-        playEntrance()
     }
 
     private fun setupPressFeedback() {
@@ -67,8 +65,7 @@ class SettingsFragment : Fragment(), AnimatedTab {
             binding.addCardButton,
             binding.factoryResetButton,
             binding.themeStyleRow,
-            binding.hapticsRow,
-            binding.soundRow
+            binding.hapticsRow
         ).forEach { UiAnim.bindPress(it) }
     }
 
@@ -77,7 +74,7 @@ class SettingsFragment : Fragment(), AnimatedTab {
         setupCurrentSettings()
         refreshThemeUi()
         refreshHapticsUi()
-        refreshSoundUi()
+        playEntrance()
     }
 
     override fun onDestroyView() {
@@ -106,7 +103,7 @@ class SettingsFragment : Fragment(), AnimatedTab {
         for (i in 0 until container.childCount) {
             val child = container.getChildAt(i)
             child.alpha = 0f
-            child.translationY = dp(18f)
+            child.translationY = dp(22f)
             revealTargets.add(child)
         }
         b.settingsScroll.setOnScrollChangeListener { _, _, _, _, _ -> revealVisible() }
@@ -117,8 +114,8 @@ class SettingsFragment : Fragment(), AnimatedTab {
         val b = _binding ?: return
         if (revealTargets.isEmpty()) return
         val scroll = b.settingsScroll
-        val topEdge = scroll.scrollY - dp(40f)
-        val bottomEdge = scroll.scrollY + scroll.height + dp(40f)
+        val topEdge = scroll.scrollY - dp(8f)
+        val bottomEdge = scroll.scrollY + scroll.height + dp(8f)
         val newlyVisible = revealTargets.filter { view ->
             view !in revealed && view.bottom > topEdge && view.top < bottomEdge
         }
@@ -134,12 +131,12 @@ class SettingsFragment : Fragment(), AnimatedTab {
         newlyVisible.forEachIndexed { index, view ->
             view.animate().cancel()
             view.alpha = 0f
-            view.translationY = dp(18f)
+            view.translationY = dp(22f)
             view.animate()
                 .alpha(1f)
                 .translationY(0f)
                 .setStartDelay(index * 45L)
-                .setDuration(320)
+                .setDuration(360)
                 .setInterpolator(android.view.animation.DecelerateInterpolator(1.5f))
                 .start()
             revealed.add(view)
@@ -214,7 +211,6 @@ class SettingsFragment : Fragment(), AnimatedTab {
 
         binding.themeStyleRow.setOnClickListener { showThemeDialog() }
         binding.hapticsRow.setOnClickListener { toggleHaptics() }
-        binding.soundRow.setOnClickListener { toggleSound() }
 
         binding.signlink.setOnClickListener {
             try {
@@ -273,24 +269,9 @@ class SettingsFragment : Fragment(), AnimatedTab {
         val next = !Haptics.enabled(requireContext())
         Haptics.setEnabled(requireContext(), next)
         refreshHapticsUi()
-        if (next) Feedback.tap(binding.hapticsRow)
+        if (next) Haptics.tap(binding.hapticsRow)
     }
 
-    private fun refreshSoundUi() {
-        val b = _binding ?: return
-        val enabled = Sounds.enabled(requireContext())
-        b.soundSwitch.isChecked = enabled
-        b.soundSummary.setText(
-            if (enabled) R.string.sound_feedback_sub else R.string.sound_feedback_off
-        )
-    }
-
-    private fun toggleSound() {
-        val next = !Sounds.enabled(requireContext())
-        Sounds.setEnabled(requireContext(), next)
-        refreshSoundUi()
-        if (next) Feedback.tap(binding.soundRow)
-    }
 
 
     // ======================================================================
@@ -470,7 +451,7 @@ class SettingsFragment : Fragment(), AnimatedTab {
         dialog.window?.setBackgroundDrawable(background)
         dialog.window?.setDimAmount(0.55f)
         dialog.listView?.setOnTouchListener { v, event ->
-            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Feedback.tap(v)
+            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Haptics.tap(v)
             false
         }
         listOf(
@@ -479,7 +460,7 @@ class SettingsFragment : Fragment(), AnimatedTab {
             AlertDialog.BUTTON_NEUTRAL
         ).forEach { which ->
             dialog.getButton(which)?.setOnTouchListener { v, event ->
-                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Feedback.tap(v)
+                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Haptics.tap(v)
                 false
             }
         }

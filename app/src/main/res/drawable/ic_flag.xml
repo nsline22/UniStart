@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="?attr/usPrimary" android:pathData="M14.4,6L14,4H5v17h2v-7h5.6l0.4,2h7V6z" />
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Pole plus a waving banner, outline only. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="?attr/usPrimary"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6.2,21 V3.4 M6.2,5.4 C8.3,3.9 10.4,3.9 12.5,5.4 C14.6,6.9 16.7,6.9 18.8,5.4 V14.2 C16.7,15.7 14.6,15.7 12.5,14.2 C10.4,12.7 8.3,12.7 6.2,14.2 Z" />
 </vector>

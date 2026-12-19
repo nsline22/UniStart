@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="?attr/usPrimary" android:pathData="M2.01,21L23,12 2.01,3 2,10l15,2 -15,2z" />
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Paper plane outline with the centre crease. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="?attr/usPrimary"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M21,3 L14.7,21 L11.1,12.9 L3,9.3 Z M21,3 L11.1,12.9" />
 </vector>
