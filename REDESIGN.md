@@ -1,8 +1,11 @@
-# UniStart 5.0 — Settings как Home и аккуратный ignition
+# UniStart 5.0.1 — Settings как Home и аккуратный ignition
 
 Апдейт поверх 4.11. Анимация появления Settings теперь, как и Home,
 проигрывается каждый раз при возврате на вкладку; ignition-ключ уменьшен;
 остальные изменения 4.10–4.11 сохранены.
+
+**5.0.1:** в voltage без данных теперь `— V` (с пробелом, как в остальных
+плейсхолдерах). Версия 5.0.1 (versionCode 12).
 
 ## Home
 
@@ -73,7 +76,7 @@
 
 ## Совместимость
 
-- `minSdk 24`, `targetSdk 34`, Material 1.11. Версия **5.0** (versionCode 11).
+- `minSdk 24`, `targetSdk 34`, Material 1.11. Версия **5.0.1** (versionCode 12).
 - 7–11: принудительный Legacy, Material/обои недоступны.
 - Реальный запуск проверен на Android 17: иконки, SOON, reset-диалог, haptic
   12 ms / 0.27, тень, Settings reveal (повтор и при скролле вверх, и при возврате на вкладку), Logs/nav/Device, обе темы и онбординг.
@@ -86,4 +89,4 @@
 ```
 
 Debug-APK: `app/build/outputs/apk/debug/app-debug.apk` (в корне —
-`UniStart-5.0-debug.apk`).
+`UniStart-5.0.1-debug.apk`).

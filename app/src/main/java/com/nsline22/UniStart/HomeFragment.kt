@@ -148,7 +148,7 @@ class HomeFragment : Fragment(), AnimatedTab {
 
         state.voltage?.let { value ->
             UiAnim.setTextSlide(b.voltageStatus, String.format(Locale.US, "%.1fV", value))
-        } ?: UiAnim.setTextSlide(b.voltageStatus, "—V")
+        } ?: UiAnim.setTextSlide(b.voltageStatus, "— V")
 
         renderTemperature(b.engineTempStatus, state.engineTemp)
         renderTemperature(b.streetTempStatus, state.streetTemp)
