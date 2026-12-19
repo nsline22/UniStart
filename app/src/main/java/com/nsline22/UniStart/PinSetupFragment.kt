@@ -27,6 +27,12 @@ class PinSetupFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupPinInput()
+        UiAnim.entranceChildren(
+            binding.root as android.view.ViewGroup,
+            startDelay = 70,
+            step = 85,
+            fromY = 26f
+        )
     }
 
     private fun setupPinInput() {

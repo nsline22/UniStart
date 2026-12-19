@@ -1,5 +1,7 @@
 package com.nsline22.UniStart
 
+import android.animation.ArgbEvaluator
+import android.animation.ValueAnimator
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.drawable.GradientDrawable
@@ -17,6 +19,8 @@ class OnboardingActivity : AppCompatActivity() {
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var viewPagerAdapter: OnboardingViewPagerAdapter
     private val dots = mutableListOf<View>()
+    private val dotColors = mutableListOf<Int>()
+    private val dotAnimators = mutableListOf<ValueAnimator?>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyTheme(this)
@@ -45,6 +49,14 @@ class OnboardingActivity : AppCompatActivity() {
         viewPagerAdapter = OnboardingViewPagerAdapter(this)
         binding.viewPager.adapter = viewPagerAdapter
         binding.viewPager.isUserInputEnabled = true
+        binding.viewPager.setPageTransformer { page, position ->
+            val distance = kotlin.math.abs(position).coerceIn(0f, 1f)
+            page.alpha = 0.35f + (1f - distance) * 0.65f
+            val scale = 0.88f + (1f - distance) * 0.12f
+            page.scaleX = scale
+            page.scaleY = scale
+            page.translationX = -position * page.width * 0.12f
+        }
 
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
@@ -58,8 +70,11 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun setupDots() {
         dots.clear()
+        dotColors.clear()
+        dotAnimators.clear()
         binding.dotsContainer.removeAllViews()
 
+        val inactiveColor = ThemeColors.color(this, R.attr.usDivider)
         for (i in 0 until viewPagerAdapter.itemCount) {
             val dot = View(this)
             val size = resources.getDimensionPixelSize(R.dimen.dot_size)
@@ -67,33 +82,46 @@ class OnboardingActivity : AppCompatActivity() {
             dot.layoutParams = LinearLayout.LayoutParams(size, size).apply {
                 setMargins(margin, 0, margin, 0)
             }
-            dot.background = dotDrawable(i == 0)
+            dot.background = dotDrawable(inactiveColor)
+            dotColors.add(inactiveColor)
+            dotAnimators.add(null)
             binding.dotsContainer.addView(dot)
             dots.add(dot)
         }
+        updateDots(0)
     }
 
+    /** Dots morph like drops: color blends smoothly and the active one stretches. */
     private fun updateDots(currentPosition: Int) {
+        val activeColor = ThemeColors.color(this, R.attr.usPrimary)
+        val inactiveColor = ThemeColors.color(this, R.attr.usDivider)
         dots.forEachIndexed { index, dot ->
             val isActive = index == currentPosition
-            dot.background = dotDrawable(isActive)
+            val target = if (isActive) activeColor else inactiveColor
+            dotAnimators[index]?.cancel()
+            val colorAnimator = ValueAnimator.ofObject(ArgbEvaluator(), dotColors[index], target)
+            colorAnimator.duration = 300
+            colorAnimator.addUpdateListener {
+                val color = it.animatedValue as Int
+                dotColors[index] = color
+                (dot.background as? GradientDrawable)?.setColor(color)
+            }
+            colorAnimator.start()
+            dotAnimators[index] = colorAnimator
+
+            dot.animate().cancel()
             dot.animate()
-                .scaleX(if (isActive) 1.35f else 1f)
-                .scaleY(if (isActive) 1.35f else 1f)
-                .setDuration(220)
-                .setInterpolator(android.view.animation.OvershootInterpolator(2f))
+                .scaleX(if (isActive) 1.85f else 1f)
+                .scaleY(if (isActive) 1f else 1f)
+                .setDuration(340)
+                .setInterpolator(android.view.animation.OvershootInterpolator(2.4f))
                 .start()
         }
     }
 
-    private fun dotDrawable(isActive: Boolean): GradientDrawable = GradientDrawable().apply {
+    private fun dotDrawable(color: Int): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
-        setColor(
-            ThemeColors.color(
-                this@OnboardingActivity,
-                if (isActive) R.attr.usPrimary else R.attr.usDivider
-            )
-        )
+        setColor(color)
     }
 
     private fun setupListeners() {
@@ -147,8 +175,16 @@ class OnboardingActivity : AppCompatActivity() {
             }
 
             val themeFragment = supportFragmentManager.findFragmentByTag("f3") as? ThemeSetupFragment
-            val style = themeFragment?.getSelectedStyle() ?: ThemeManager.STYLE_BRAND
-            val wallpaper = themeFragment?.isWallpaperEnabled() ?: false
+            val style = if (ThemeManager.materialYouSupported()) {
+                themeFragment?.getSelectedStyle() ?: ThemeManager.STYLE_MATERIAL
+            } else {
+                ThemeManager.STYLE_LEGACY
+            }
+            val wallpaper = if (style == ThemeManager.STYLE_MATERIAL) {
+                themeFragment?.isWallpaperEnabled() ?: false
+            } else {
+                false
+            }
 
             sharedPreferences.edit().apply {
                 putBoolean("onboarding_complete", true)

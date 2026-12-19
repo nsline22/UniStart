@@ -11,16 +11,15 @@ import android.view.animation.AnimationUtils
 import androidx.fragment.app.Fragment
 import com.nsline22.UniStart.databinding.FragmentHomeBinding
 import java.util.Locale
-import kotlin.math.roundToInt
 
 class HomeFragment : Fragment(), AnimatedTab {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
-    private var lastState: VehicleState? = null
     private var indicatorColor = 0
     private var indicatorPulse: ValueAnimator? = null
+    private var indicatorMode = -1
     private var unlockReset: Runnable? = null
     private var ledPulsing = false
 
@@ -84,10 +83,10 @@ class HomeFragment : Fragment(), AnimatedTab {
     private fun setupButtons() {
         UiAnim.bindPress(binding.connectButton)
         UiAnim.bindPress(binding.buttonU)
-        UiAnim.bindPress(binding.ignitionContainer)
-        UiAnim.bindPress(binding.starterContainer)
-        UiAnim.bindPress(binding.ledContainer)
-        UiAnim.bindPress(binding.ledChangeButton)
+        UiAnim.bindPress(binding.ignitionContainer, tiltTarget = binding.rowIgnitionStarter, tiltDegrees = -6f)
+        UiAnim.bindPress(binding.starterContainer, tiltTarget = binding.rowIgnitionStarter, tiltDegrees = 6f)
+        UiAnim.bindPress(binding.ledContainer, tiltTarget = binding.rowLed, tiltDegrees = -6f)
+        UiAnim.bindPress(binding.ledChangeButton, tiltTarget = binding.rowLed, tiltDegrees = 6f)
 
         binding.connectButton.setDebouncedClickListener(1200L) {
             UiAnim.pressBounce(binding.connectButton)
@@ -121,7 +120,6 @@ class HomeFragment : Fragment(), AnimatedTab {
     }
 
     private fun render(state: VehicleState) {
-        val previous = lastState
         val b = _binding ?: return
 
         b.connectButtonText.text = getString(
@@ -130,58 +128,36 @@ class HomeFragment : Fragment(), AnimatedTab {
 
         renderIndicator(state)
 
-        UiAnim.setTextAnimated(b.ignitionStatus, if (state.ignitionOn == true) "ON" else "OFF")
-        UiAnim.setTextAnimated(b.starterStatus, if (state.starterOn == true) "ON" else "OFF")
-        UiAnim.setTextAnimated(b.ledStatus, if (state.ledOn == true) "ON" else "OFF")
+        UiAnim.setTextSlide(b.ignitionStatus, if (state.ignitionOn == true) "ON" else "OFF")
+        UiAnim.setTextSlide(b.starterStatus, if (state.starterOn == true) "ON" else "OFF")
+        UiAnim.setTextSlide(b.ledStatus, if (state.ledOn == true) "ON" else "OFF")
         setLedDotActive(state.ledOn == true)
 
         state.voltage?.let { value ->
-            UiAnim.animateNumber(
-                b.voltageStatus,
-                previous?.voltage ?: 0f,
-                value,
-                520
-            ) { String.format(Locale.US, "%.1fV", it) }
-        } ?: run {
-            UiAnim.cancelNumber(b.voltageStatus)
-            UiAnim.setTextAnimated(b.voltageStatus, "0.0V")
-        }
+            UiAnim.setTextSlide(b.voltageStatus, String.format(Locale.US, "%.1fV", value))
+        } ?: UiAnim.setTextSlide(b.voltageStatus, "0.0V")
 
-        renderTemperature(b.engineTempStatus, previous?.engineTemp, state.engineTemp)
-        renderTemperature(b.streetTempStatus, previous?.streetTemp, state.streetTemp)
+        renderTemperature(b.engineTempStatus, state.engineTemp)
+        renderTemperature(b.streetTempStatus, state.streetTemp)
 
         if (state.fuel != null) {
-            UiAnim.animateNumber(
-                b.fuelLevel,
-                previous?.fuel?.toFloat() ?: 0f,
-                state.fuel.toFloat(),
-                650
-            ) { "${it.roundToInt()} %" }
+            UiAnim.setTextSlide(b.fuelLevel, "${state.fuel} %")
             b.fuelWaves.setFuelLevel(state.fuel)
         } else {
-            UiAnim.cancelNumber(b.fuelLevel)
-            UiAnim.setTextAnimated(b.fuelLevel, "— %")
+            UiAnim.setTextSlide(b.fuelLevel, "— %")
             b.fuelWaves.setFuelLevel(null)
         }
 
-        UiAnim.setTextTicker(b.timeTextView, state.time)
-        UiAnim.setTextTicker(b.dateTextView, state.date)
+        UiAnim.setTextSlide(b.timeTextView, state.time)
+        UiAnim.setTextSlide(b.dateTextView, state.date)
 
-        lastState = state
     }
 
-    private fun renderTemperature(
-        view: android.widget.TextView,
-        previous: Float?,
-        value: Float?
-    ) {
+    private fun renderTemperature(view: android.widget.TextView, value: Float?) {
         if (value == null) {
-            UiAnim.cancelNumber(view)
-            UiAnim.setTextAnimated(view, "—°C")
+            UiAnim.setTextSlide(view, "—°C")
         } else {
-            UiAnim.animateNumber(view, previous ?: value, value, 500) {
-                String.format(Locale.US, "%.1f°C", it)
-            }
+            UiAnim.setTextSlide(view, String.format(Locale.US, "%.1f°C", value))
         }
     }
 
@@ -206,7 +182,7 @@ class HomeFragment : Fragment(), AnimatedTab {
             }
         }
 
-        if (state.connecting) startIndicatorPulse() else stopIndicatorPulse()
+        updateIndicatorBlink(state)
     }
 
     private fun indicatorDrawable(color: Int): GradientDrawable = GradientDrawable().apply {
@@ -215,28 +191,38 @@ class HomeFragment : Fragment(), AnimatedTab {
         setStroke((2 * resources.displayMetrics.density).toInt(), android.graphics.Color.WHITE)
     }
 
-    private fun startIndicatorPulse() {
-        if (indicatorPulse?.isRunning == true) return
+    /**
+     * The center of the link icon blinks in the status color:
+     * connecting — fast, connected — gentle breathing, disconnected — slow.
+     * Only restarts when the state actually changes (status updates arrive every second).
+     */
+    private fun updateIndicatorBlink(state: VehicleState) {
+        val mode = when {
+            state.connecting -> 1
+            state.connected -> 2
+            else -> 0
+        }
+        if (mode == indicatorMode && indicatorPulse?.isRunning == true) return
+        indicatorMode = mode
+        indicatorPulse?.cancel()
         val dot = _binding?.connectionIndicator ?: return
-        indicatorPulse = ValueAnimator.ofFloat(1f, 1.45f).apply {
-            duration = 480
+        dot.alpha = 1f
+        val minAlpha = when (mode) {
+            1 -> 0.2f
+            2 -> 0.75f
+            else -> 0.3f
+        }
+        val duration = when (mode) {
+            1 -> 420L
+            2 -> 1500L
+            else -> 1100L
+        }
+        indicatorPulse = ValueAnimator.ofFloat(1f, minAlpha).apply {
+            this.duration = duration
             repeatMode = ValueAnimator.REVERSE
             repeatCount = ValueAnimator.INFINITE
-            addUpdateListener {
-                val scale = it.animatedValue as Float
-                dot.scaleX = scale
-                dot.scaleY = scale
-            }
+            addUpdateListener { dot.alpha = it.animatedValue as Float }
             start()
-        }
-    }
-
-    private fun stopIndicatorPulse() {
-        indicatorPulse?.cancel()
-        indicatorPulse = null
-        _binding?.connectionIndicator?.apply {
-            scaleX = 1f
-            scaleY = 1f
         }
     }
 

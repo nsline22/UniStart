@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:ellipsize="marquee"
-    app:fontFamily="@font/poppins"
+    app:fontFamily="@font/quicksand"
     android:padding="16dp"
     android:singleLine="true"
     android:textColor="?attr/usTitle"

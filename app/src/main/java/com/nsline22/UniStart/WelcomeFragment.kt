@@ -20,6 +20,11 @@ class WelcomeFragment : Fragment() {
         return binding.root
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        UiAnim.entranceChildren(binding.root as android.view.ViewGroup, startDelay = 60, step = 90, fromY = 28f)
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null

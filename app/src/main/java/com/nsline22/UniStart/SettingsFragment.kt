@@ -47,6 +47,7 @@ class SettingsFragment : Fragment(), AnimatedTab {
         setupPressFeedback()
         setupCurrentSettings()
         refreshThemeUi()
+        refreshHapticsUi()
         playEntrance()
     }
 
@@ -62,7 +63,8 @@ class SettingsFragment : Fragment(), AnimatedTab {
             binding.addCardButton,
             binding.factoryResetButton,
             binding.themeStyleRow,
-            binding.wallpaperRow
+            binding.wallpaperRow,
+            binding.hapticsRow
         ).forEach { UiAnim.bindPress(it) }
     }
 
@@ -70,6 +72,7 @@ class SettingsFragment : Fragment(), AnimatedTab {
         super.onResume()
         setupCurrentSettings()
         refreshThemeUi()
+        refreshHapticsUi()
     }
 
     override fun onDestroyView() {
@@ -151,6 +154,7 @@ class SettingsFragment : Fragment(), AnimatedTab {
 
         binding.themeStyleRow.setOnClickListener { showThemeDialog() }
         binding.wallpaperRow.setOnClickListener { toggleWallpaper() }
+        binding.hapticsRow.setOnClickListener { toggleHaptics() }
 
         binding.signlink.setOnClickListener {
             try {
@@ -166,15 +170,14 @@ class SettingsFragment : Fragment(), AnimatedTab {
 
     private fun refreshThemeUi() {
         val b = _binding ?: return
-        val style = ThemeManager.style(requireContext())
-        val isStock = style == ThemeManager.STYLE_STOCK
+        val isMaterial = ThemeManager.isMaterial(requireContext())
         val supported = ThemeManager.materialYouSupported()
 
         b.themeStyleSummary.text = getString(
-            if (isStock) R.string.theme_stock_summary else R.string.theme_brand_summary
+            if (isMaterial) R.string.theme_stock_summary else R.string.theme_legacy_summary
         )
 
-        val enabled = isStock && supported
+        val enabled = isMaterial && supported
         b.wallpaperRow.isEnabled = enabled
         b.wallpaperRow.alpha = if (enabled) 1f else 0.45f
         b.wallpaperSwitch.isChecked = enabled && ThemeManager.wallpaperEnabled(requireContext())
@@ -182,24 +185,28 @@ class SettingsFragment : Fragment(), AnimatedTab {
 
         b.wallpaperSummary.text = when {
             !supported -> getString(R.string.theme_requires_12)
-            !isStock -> getString(R.string.wallpaper_colors_material_only)
+            !isMaterial -> getString(R.string.wallpaper_colors_material_only)
             ThemeManager.wallpaperEnabled(requireContext()) -> getString(R.string.wallpaper_colors_sum)
             else -> getString(R.string.wallpaper_colors_blue)
         }
     }
 
     private fun showThemeDialog() {
+        if (!ThemeManager.materialYouSupported()) {
+            showMessage(getString(R.string.theme_legacy_auto))
+            return
+        }
         val current = ThemeManager.style(requireContext())
         val options = arrayOf(
-            getString(R.string.theme_brand_dialog),
+            getString(R.string.theme_legacy_dialog),
             getString(R.string.theme_material_dialog)
         )
-        val checked = if (current == ThemeManager.STYLE_STOCK) 1 else 0
+        val checked = if (current == ThemeManager.STYLE_MATERIAL) 1 else 0
         val builder = MaterialAlertDialogBuilder(requireContext())
             .setTitle(getString(R.string.theme))
             .setSingleChoiceItems(options, checked) { dialog, which ->
                 dialog.dismiss()
-                val style = if (which == 1) ThemeManager.STYLE_STOCK else ThemeManager.STYLE_BRAND
+                val style = if (which == 1) ThemeManager.STYLE_MATERIAL else ThemeManager.STYLE_LEGACY
                 if (style != current) {
                     ThemeManager.applyStyleAndRecreate(requireActivity(), style)
                 }
@@ -208,15 +215,31 @@ class SettingsFragment : Fragment(), AnimatedTab {
         styleDialog(builder.show())
     }
 
+    private fun refreshHapticsUi() {
+        val b = _binding ?: return
+        val enabled = Haptics.enabled(requireContext())
+        b.hapticsSwitch.isChecked = enabled
+        b.hapticsSummary.setText(
+            if (enabled) R.string.haptic_feedback_sub else R.string.haptic_feedback_off
+        )
+    }
+
+    private fun toggleHaptics() {
+        val next = !Haptics.enabled(requireContext())
+        Haptics.setEnabled(requireContext(), next)
+        refreshHapticsUi()
+        if (next) Haptics.tap(binding.hapticsRow)
+    }
+
     private fun toggleWallpaper() {
         val supported = ThemeManager.materialYouSupported()
-        val isStock = ThemeManager.isStock(requireContext())
+        val isMaterial = ThemeManager.isMaterial(requireContext())
 
         if (!supported) {
             showMessage(getString(R.string.material_you_unavailable))
             return
         }
-        if (!isStock) {
+        if (!isMaterial) {
             showMessage("Wallpaper colors belong to the Material theme")
             return
         }
@@ -348,11 +371,15 @@ class SettingsFragment : Fragment(), AnimatedTab {
         showInfoDialog("Device Information", message)
     }
 
-    private fun getDeviceType(device: BluetoothDevice?): String = when (device?.type) {
-        BluetoothDevice.DEVICE_TYPE_CLASSIC -> "Classic"
-        BluetoothDevice.DEVICE_TYPE_LE -> "Low Energy"
-        BluetoothDevice.DEVICE_TYPE_DUAL -> "Dual"
-        else -> "Unknown"
+    private fun getDeviceType(device: BluetoothDevice?): String = try {
+        when (device?.type) {
+            BluetoothDevice.DEVICE_TYPE_CLASSIC -> "Classic"
+            BluetoothDevice.DEVICE_TYPE_LE -> "Low Energy"
+            BluetoothDevice.DEVICE_TYPE_DUAL -> "Dual"
+            else -> "Unknown"
+        }
+    } catch (_: SecurityException) {
+        "Unknown"
     }
 
     private fun togglePinVisibility() {
@@ -398,5 +425,19 @@ class SettingsFragment : Fragment(), AnimatedTab {
         }
         dialog.window?.setBackgroundDrawable(background)
         dialog.window?.setDimAmount(0.55f)
+        dialog.listView?.setOnTouchListener { v, event ->
+            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Haptics.tap(v)
+            false
+        }
+        listOf(
+            AlertDialog.BUTTON_POSITIVE,
+            AlertDialog.BUTTON_NEGATIVE,
+            AlertDialog.BUTTON_NEUTRAL
+        ).forEach { which ->
+            dialog.getButton(which)?.setOnTouchListener { v, event ->
+                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Haptics.tap(v)
+                false
+            }
+        }
     }
 }

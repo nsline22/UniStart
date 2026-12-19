@@ -26,9 +26,9 @@
     <color name="us_glass">#E62E2327</color>
     <color name="us_glass_stroke">#4DBF758E</color>
     <color name="us_scrim">#99000000</color>
-    <color name="us_connected">#8BD49C</color>
-    <color name="us_disconnected">#F44336</color>
-    <color name="us_connecting">#FFC46B</color>
+    <color name="us_connected">#9FE3A8</color>
+    <color name="us_disconnected">#FF9AA2</color>
+    <color name="us_connecting">#FFE08A</color>
 
     <!-- ==============================================================
          UniStart brand palette (light)
@@ -56,9 +56,9 @@
     <color name="usl_glass">#F0FFFFFF</color>
     <color name="usl_glass_stroke">#33A85F7B</color>
     <color name="usl_scrim">#66000000</color>
-    <color name="usl_connected">#2E7D32</color>
-    <color name="usl_disconnected">#C62828</color>
-    <color name="usl_connecting">#EF6C00</color>
+    <color name="usl_connected">#9FE3A8</color>
+    <color name="usl_disconnected">#FF9AA2</color>
+    <color name="usl_connecting">#FFE08A</color>
 
     <!-- ==============================================================
          Material / stock palette (light). Night variants live in
@@ -91,9 +91,9 @@
     <color name="stock_glass">#F2FFFFFF</color>
     <color name="stock_glass_stroke">#330277BD</color>
     <color name="stock_scrim">#66000000</color>
-    <color name="stock_connected">#2E7D32</color>
-    <color name="stock_disconnected">#D32F2F</color>
-    <color name="stock_connecting">#B26A00</color>
+    <color name="stock_connected">#9FE3A8</color>
+    <color name="stock_disconnected">#FF9AA2</color>
+    <color name="stock_connecting">#FFE08A</color>
     <color name="stock_ripple">#330277BD</color>
     <color name="stock_ripple_neutral">#1F000000</color>
 

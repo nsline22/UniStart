@@ -10,11 +10,13 @@ import com.google.android.material.color.DynamicColors
  * Single source of truth for the visual style.
  *
  * Two styles are available:
- *  - BRAND  — the UniStart rose/plum theme (light + dark variants).
- *  - STOCK  — Material. On Android 7–11 it uses the blue palette, on Android 12+
- *             it can pull the accent colors from the wallpaper (Material You).
+ *  - LEGACY   — blue accent, static. Used automatically on Android 7–11 (and
+ *               selectable on 12+).
+ *  - MATERIAL — Material/stock. On Android 12+ it can pull the accent colors
+ *               from the wallpaper (Material You).
  *
- * Light/dark always follows the system unless the user explicitly overrides it.
+ * Android 7–11 are forced to Legacy: Material You and the newer Material
+ * components are not offered there. Light/dark always follows the system.
  */
 object ThemeManager {
 
@@ -24,15 +26,28 @@ object ThemeManager {
     const val KEY_WALLPAPER = "theme_wallpaper"
     const val KEY_MODE = "theme_mode"
 
-    const val STYLE_BRAND = "brand"
-    const val STYLE_STOCK = "stock"
+    const val STYLE_LEGACY = "legacy"
+    const val STYLE_MATERIAL = "stock"
+    // Alias kept for older call sites.
+    const val STYLE_STOCK = STYLE_MATERIAL
 
     fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun style(context: Context): String =
-        prefs(context).getString(KEY_STYLE, STYLE_BRAND) ?: STYLE_BRAND
+    /**
+     * Android 7–11 always get Legacy (blue). On 12+ the user can pick Legacy
+     * or Material; an old "brand" value migrates to Legacy.
+     */
+    fun style(context: Context): String {
+        if (!materialYouSupported()) return STYLE_LEGACY
+        return when (prefs(context).getString(KEY_STYLE, STYLE_MATERIAL)) {
+            STYLE_LEGACY, "brand" -> STYLE_LEGACY
+            else -> STYLE_MATERIAL
+        }
+    }
 
-    fun isStock(context: Context) = style(context) == STYLE_STOCK
+    fun isStock(context: Context) = style(context) == STYLE_MATERIAL
+    fun isMaterial(context: Context) = style(context) == STYLE_MATERIAL
+    fun isLegacy(context: Context) = style(context) == STYLE_LEGACY
 
     fun materialYouSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
@@ -48,7 +63,7 @@ object ThemeManager {
             Configuration.UI_MODE_NIGHT_YES
 
     fun themeRes(context: Context): Int =
-        if (isStock(context)) R.style.Theme_UniStart_Stock else R.style.Theme_UniStart_Brand
+        if (isMaterial(context)) R.style.Theme_UniStart_Stock else R.style.Theme_UniStart_Legacy
 
     /** Must be called before super.onCreate() so inflation uses the right palette. */
     fun applyTheme(activity: android.app.Activity) {
@@ -98,7 +113,8 @@ object ThemeManager {
     }
 
     fun setStyle(context: Context, value: String) {
-        prefs(context).edit().putString(KEY_STYLE, value).apply()
+        val allowed = if (materialYouSupported()) value else STYLE_LEGACY
+        prefs(context).edit().putString(KEY_STYLE, allowed).apply()
     }
 
     fun setWallpaper(context: Context, enabled: Boolean) {
@@ -108,8 +124,12 @@ object ThemeManager {
 
     /** Changes the style and recreates the activity so every view re-inflates. */
     fun applyStyleAndRecreate(activity: android.app.Activity, value: String) {
+        if (!materialYouSupported()) {
+            // Android 7–11: Legacy is the only theme, Material is not offered.
+            setStyle(activity, STYLE_LEGACY)
+            return
+        }
         setStyle(activity, value)
-        if (!materialYouSupported()) setWallpaper(activity, false)
         activity.recreate()
     }
 }

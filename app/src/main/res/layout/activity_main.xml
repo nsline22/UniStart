@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mainRoot"
     android:layout_width="match_parent"
@@ -9,23 +10,36 @@
     android:orientation="vertical"
     tools:context=".MainActivity">
 
-    <!-- Shared header: the original UniStart mark, kept outside the pages so it
-         never blinks or shifts while swiping between tabs. -->
-    <FrameLayout
+    <!-- Shared header: icon + app name, kept outside the pages so it never
+         blinks or shifts while swiping between tabs. -->
+    <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
-        android:layout_height="60dp">
+        android:layout_height="64dp"
+        android:gravity="center"
+        android:orientation="horizontal">
 
         <ImageView
             android:id="@+id/appLogo"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_gravity="center"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp"
             android:contentDescription="@string/app_name"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_appic"
             android:tint="?attr/usPrimaryBright" />
-    </FrameLayout>
+
+        <TextView
+            android:id="@+id/appTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.01"
+            android:text="@string/app_name"
+            android:textColor="?attr/usPrimaryBright"
+            android:textSize="26sp"
+            app:fontFamily="@font/quicksand_semibold" />
+    </LinearLayout>
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPager"

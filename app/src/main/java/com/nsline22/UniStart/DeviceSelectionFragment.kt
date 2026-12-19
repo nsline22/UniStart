@@ -46,12 +46,19 @@ class DeviceSelectionFragment : Fragment() {
             return
         }
 
+        UiAnim.bindPress(binding.refreshButton)
         binding.refreshButton.setOnClickListener {
             checkBluetoothPermissions()
         }
 
         // Запрашиваем разрешения при показе фрагмента
         checkBluetoothPermissions()
+        UiAnim.entranceChildren(
+            binding.root as android.view.ViewGroup,
+            startDelay = 70,
+            step = 85,
+            fromY = 26f
+        )
     }
 
     override fun onDestroyView() {

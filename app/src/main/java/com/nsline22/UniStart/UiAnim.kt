@@ -5,6 +5,7 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
 import android.view.View
+import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
@@ -42,21 +43,59 @@ object UiAnim {
      * Returns false so the view keeps its normal click/ripple handling.
      */
     private val pressAnimators = HashMap<View, ValueAnimator>()
+    private val tiltAnimators = HashMap<View, ValueAnimator>()
 
-    fun bindPress(view: View, target: View = view) {
+    /**
+     * @param view        the touch target
+     * @param target      view that squashes/dims (defaults to the touch target)
+     * @param tiltTarget  optional row that gets a small 3D tilt toward the pressed side
+     * @param tiltDegrees positive = right side recedes (tilt right), negative = left
+     */
+    fun bindPress(
+        view: View,
+        target: View = view,
+        tiltTarget: View? = null,
+        tiltDegrees: Float = 0f
+    ) {
         view.setOnTouchListener { _, event ->
             if (!view.isEnabled) return@setOnTouchListener false
             when (event.actionMasked) {
                 android.view.MotionEvent.ACTION_DOWN -> {
+                    Haptics.tap(view)
                     animatePress(target, 0.94f, 0.82f, 70, DecelerateInterpolator())
+                    if (tiltTarget != null) {
+                        animateTilt(tiltTarget, tiltDegrees, 90, DecelerateInterpolator())
+                    }
                 }
                 android.view.MotionEvent.ACTION_UP,
                 android.view.MotionEvent.ACTION_CANCEL -> {
                     animatePress(target, 1f, 1f, 260, OvershootInterpolator(2.6f))
+                    if (tiltTarget != null) {
+                        animateTilt(tiltTarget, 0f, 260, OvershootInterpolator(2.2f))
+                    }
                 }
             }
             false
         }
+    }
+
+    private fun animateTilt(target: View, degrees: Float, duration: Long, interpolator: android.animation.TimeInterpolator) {
+        tiltAnimators.remove(target)?.cancel()
+        if (target.cameraDistance == 0f) {
+            target.cameraDistance = 8000f * target.resources.displayMetrics.density
+        }
+        val from = target.rotationY
+        val animator = ValueAnimator.ofFloat(from, degrees)
+        animator.duration = duration
+        animator.interpolator = interpolator
+        animator.addUpdateListener { target.rotationY = it.animatedValue as Float }
+        animator.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                if (tiltAnimators[target] === animator) tiltAnimators.remove(target)
+            }
+        })
+        tiltAnimators[target] = animator
+        animator.start()
     }
 
     private fun animatePress(
@@ -86,6 +125,33 @@ object UiAnim {
         })
         pressAnimators[target] = animator
         animator.start()
+    }
+
+    /**
+     * Rolling digit/value change: the old value slides down out of the view and
+     * the new one enters from above. Used for the clock, statuses and telemetry.
+     */
+    fun setTextSlide(view: TextView, newText: String, duration: Long = 190) {
+        if (view.text.toString() == newText) return
+        view.animate().cancel()
+        val offset = view.textSize * 0.58f
+        view.animate()
+            .alpha(0f)
+            .translationY(offset)
+            .setDuration((duration * 0.45f).toLong())
+            .setInterpolator(DecelerateInterpolator(1.7f))
+            .withEndAction {
+                view.text = newText
+                view.alpha = 0f
+                view.translationY = -offset
+                view.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(duration)
+                    .setInterpolator(DecelerateInterpolator(1.4f))
+                    .start()
+            }
+            .start()
     }
 
     /** Cross-fade + tiny vertical slide whenever a status value changes. */
@@ -178,6 +244,19 @@ object UiAnim {
                 .setInterpolator(DecelerateInterpolator(1.6f))
                 .start()
         }
+    }
+
+    /** Staggered entrance for every visible direct child of a container. */
+    fun entranceChildren(
+        group: ViewGroup,
+        startDelay: Long = 80,
+        step: Long = 80,
+        fromY: Float = 26f
+    ) {
+        val views = (0 until group.childCount)
+            .map { group.getChildAt(it) }
+            .filter { it.visibility == View.VISIBLE }
+        entrance(views, startDelay, step, fromY)
     }
 
     /** Soft scale pulse (e.g. the selected nav icon). */

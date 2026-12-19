@@ -65,6 +65,7 @@ class MainActivity : AppCompatActivity() {
         var instance: MainActivity? = null
     }
 
+
     private val statusUpdateRunnable = object : Runnable {
         override fun run() {
             if (isConnected) sendCommandSilent("S")
@@ -106,10 +107,11 @@ class MainActivity : AppCompatActivity() {
         binding.viewPager.offscreenPageLimit = 2
         binding.viewPager.setPageTransformer { page, position ->
             val distance = kotlin.math.abs(position).coerceIn(0f, 1f)
-            page.alpha = 0.55f + (1f - distance) * 0.45f
-            val scale = 0.94f + (1f - distance) * 0.06f
+            page.alpha = 0.35f + (1f - distance) * 0.65f
+            val scale = 0.92f + (1f - distance) * 0.08f
             page.scaleX = scale
             page.scaleY = scale
+            page.translationX = -position * page.width * 0.1f
         }
 
         navController = BottomNavController(this, binding.bottomNav) { tab ->
@@ -319,6 +321,15 @@ class MainActivity : AppCompatActivity() {
             )
         }
         dialog.window?.setBackgroundDrawable(background)
+        listOf(
+            androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE,
+            androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE
+        ).forEach { which ->
+            dialog.getButton(which)?.setOnTouchListener { v, event ->
+                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) Haptics.tap(v)
+                false
+            }
+        }
     }
 
     @SuppressLint("MissingPermission")

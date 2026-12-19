@@ -60,11 +60,20 @@
 
     <!-- Theme / appearance -->
     <string name="appearance">Appearance</string>
+    <string name="haptic_feedback">Haptic feedback</string>
+    <string name="haptic_feedback_sub">Vibration on button press</string>
+    <string name="haptic_feedback_off">Off</string>
     <string name="theme">Theme</string>
     <string name="wallpaper_colors">Wallpaper colors</string>
     <string name="choose_theme">Choose your theme</string>
     <string name="choose_theme_sub">The app follows your system light/dark setting. Pick how it should look.</string>
+    <string name="choose_theme_sub_legacy">Android 7–11 uses the Legacy blue theme. Light or dark follows your system setting.</string>
     <string name="theme_brand">UniStart</string>
+    <string name="theme_legacy">Legacy</string>
+    <string name="theme_legacy_page_title">Legacy theme</string>
+    <string name="theme_legacy_summary">Blue accent · Android 7–11</string>
+    <string name="theme_legacy_dialog">Legacy (blue)</string>
+    <string name="theme_legacy_auto">Legacy theme is applied automatically on Android 7–11</string>
     <string name="theme_brand_summary">Signature rose &amp; plum palette, light and dark</string>
     <string name="theme_material">Material</string>
     <string name="theme_stock_summary">Blue accent on Android 7–11, Material You wallpaper colors on Android 12+</string>

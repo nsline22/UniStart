@@ -29,9 +29,9 @@
     <color name="stock_glass">#E61C1B1F</color>
     <color name="stock_glass_stroke">#4D4FC3F7</color>
     <color name="stock_scrim">#99000000</color>
-    <color name="stock_connected">#81C784</color>
-    <color name="stock_disconnected">#FF5252</color>
-    <color name="stock_connecting">#FFB74D</color>
+    <color name="stock_connected">#9FE3A8</color>
+    <color name="stock_disconnected">#FF9AA2</color>
+    <color name="stock_connecting">#FFE08A</color>
     <color name="stock_ripple">#334FC3F7</color>
     <color name="stock_ripple_neutral">#33FFFFFF</color>
 </resources>

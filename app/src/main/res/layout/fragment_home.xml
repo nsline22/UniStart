@@ -27,26 +27,26 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="26dp"
-                app:fontFamily="@font/poppins_medium"
+                android:layout_marginTop="16dp"
+                app:fontFamily="@font/quicksand_medium"
                 android:includeFontPadding="false"
-                android:letterSpacing="0.12"
+                android:letterSpacing="0.1"
                 android:text="--:--:--"
                 android:textColor="?attr/usClock"
-                android:textSize="34sp" />
+                android:textSize="24sp" />
 
             <TextView
                 android:id="@+id/dateTextView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="8dp"
-                app:fontFamily="@font/poppins_medium"
+                android:layout_marginTop="5dp"
+                app:fontFamily="@font/quicksand_medium"
                 android:includeFontPadding="false"
                 android:letterSpacing="0.1"
                 android:text="—/—"
                 android:textColor="?attr/usClock"
-                android:textSize="20sp" />
+                android:textSize="16sp" />
 
             <!-- Ignition | Starter -->
             <LinearLayout
@@ -74,7 +74,11 @@
                         style="@style/Text.UniStart.PillLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/ignition" />
+                        android:text="@string/ignition"
+                        android:drawableStart="@drawable/ic_key"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="?attr/usLabel"
+                        android:gravity="center" />
 
                     <TextView
                         android:id="@+id/ignitionStatus"
@@ -106,7 +110,11 @@
                         style="@style/Text.UniStart.PillLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/starter" />
+                        android:text="@string/starter"
+                        android:drawableStart="@drawable/ic_bolt"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="?attr/usLabel"
+                        android:gravity="center" />
 
                     <TextView
                         android:id="@+id/starterStatus"
@@ -144,7 +152,11 @@
                         style="@style/Text.UniStart.PillLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/led" />
+                        android:text="@string/led"
+                        android:drawableStart="@drawable/ic_bulb"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="?attr/usLabel"
+                        android:gravity="center" />
 
                     <TextView
                         android:id="@+id/ledStatus"
@@ -188,6 +200,17 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- Thin separator: controls above, telemetry below -->
+            <View
+                android:id="@+id/sectionDivider"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="24dp"
+                android:layout_marginEnd="24dp"
+                android:layout_marginTop="10dp"
+                android:alpha="0.4"
+                android:background="?attr/usDivider" />
+
             <!-- Engine temp | Street temp -->
             <LinearLayout
                 android:id="@+id/rowTemps"
@@ -195,7 +218,7 @@
                 android:layout_height="88dp"
                 android:layout_marginStart="24dp"
                 android:layout_marginEnd="24dp"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="10dp"
                 android:background="@drawable/bg_pill_outline"
                 android:orientation="horizontal">
 
@@ -210,7 +233,11 @@
                         style="@style/Text.UniStart.PillLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/engine_temp" />
+                        android:text="@string/engine_temp"
+                        android:drawableStart="@drawable/ic_engine"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="?attr/usLabel"
+                        android:gravity="center" />
 
                     <TextView
                         android:id="@+id/engineTempStatus"
@@ -238,7 +265,11 @@
                         style="@style/Text.UniStart.PillLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/street_temp" />
+                        android:text="@string/street_temp"
+                        android:drawableStart="@drawable/ic_sun"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="?attr/usLabel"
+                        android:gravity="center" />
 
                     <TextView
                         android:id="@+id/streetTempStatus"
@@ -272,7 +303,11 @@
                         style="@style/Text.UniStart.PillLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/voltage" />
+                        android:text="@string/voltage"
+                        android:drawableStart="@drawable/ic_battery"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="?attr/usLabel"
+                        android:gravity="center" />
 
                     <TextView
                         android:id="@+id/voltageStatus"
@@ -311,7 +346,11 @@
                             style="@style/Text.UniStart.PillLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/fuel_level" />
+                            android:text="@string/fuel_level"
+                        android:drawableStart="@drawable/ic_fuel"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="?attr/usLabel"
+                        android:gravity="center" />
 
                         <TextView
                             android:id="@+id/fuelLevel"
@@ -353,17 +392,31 @@
                     android:gravity="center"
                     android:orientation="horizontal">
 
-                    <View
-                        android:id="@+id/connectionIndicator"
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:layout_marginEnd="10dp" />
+                    <FrameLayout
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_marginEnd="8dp">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@string/connect"
+                            android:src="@drawable/ic_link"
+                            android:tint="?attr/usOnPrimary" />
+
+                        <View
+                            android:id="@+id/connectionIndicator"
+                            android:layout_width="10dp"
+                            android:layout_height="10dp"
+                            android:layout_gravity="center" />
+                    </FrameLayout>
 
                     <TextView
                         android:id="@+id/connectButtonText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        app:fontFamily="@font/poppins_medium"
+                        app:fontFamily="@font/quicksand_medium"
                         android:includeFontPadding="false"
                         android:text="@string/connect"
                         android:textColor="?attr/usOnPrimary"

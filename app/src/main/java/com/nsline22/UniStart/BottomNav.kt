@@ -1,6 +1,5 @@
 package com.nsline22.UniStart
 
-import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -46,7 +45,7 @@ class BottomNavController(
     }
 
     private fun select(tab: Tab) {
-        nav.bottomNavRoot.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        Haptics.tap(nav.bottomNavRoot)
         UiAnim.pressBounce(icons[tab.index])
         onSelect(tab)
     }
@@ -58,6 +57,10 @@ class BottomNavController(
         val cell = width / 3f
         val pillWidth = nav.navPill.width.toFloat().takeIf { it > 0f } ?: cell * 0.55f
         nav.navPill.translationX = cell * progress + (cell - pillWidth) / 2f
+        // Liquid stretch while the pill travels between tabs.
+        val travel = abs(progress - kotlin.math.round(progress)).coerceIn(0f, 0.5f) * 2f
+        nav.navPill.scaleX = 1f + travel * 0.22f
+        nav.navPill.scaleY = 1f - travel * 0.06f
 
         icons.forEachIndexed { index, icon ->
             val closeness = (1f - abs(progress - index)).coerceIn(0f, 1f)
@@ -70,9 +73,8 @@ class BottomNavController(
         }
     }
 
-    /** Snaps (with a small pop) after the pager settles on a page. */
+    /** Called when a page becomes selected; the scroll callback owns the pill position. */
     fun onPageSelected(tab: Tab) {
-        setProgress(tab.index.toFloat())
         UiAnim.pop(icons[tab.index])
     }
 }
