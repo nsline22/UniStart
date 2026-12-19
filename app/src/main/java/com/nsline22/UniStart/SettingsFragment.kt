@@ -200,7 +200,7 @@ class SettingsFragment : Fragment(), AnimatedTab {
         binding.configureStartupButton.setDebouncedClickListener(1500L) {
             val builder = MaterialAlertDialogBuilder(requireContext())
                 .setTitle(getString(R.string.configure_startup))
-                .setMessage("Startup configuration is a BETA feature and will be available in a future update.")
+                .setMessage("Startup configuration is coming soon and will be available in a future update.")
                 .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
             styleDialog(builder.show())
         }
@@ -349,8 +349,8 @@ class SettingsFragment : Fragment(), AnimatedTab {
 
     private fun showFactoryResetConfirmation() {
         val builder = MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Factory Reset")
-            .setMessage("This will reset all settings and return to device setup. Your current device and PIN will be cleared. Continue?")
+            .setTitle("Reset UniStart")
+            .setMessage("This will reset all app settings and return to onboarding. Your saved device and PIN in this app will be cleared. Continue?")
             .setPositiveButton("Reset") { dialog, _ ->
                 performFactoryReset()
                 dialog.dismiss()

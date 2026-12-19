@@ -55,7 +55,7 @@
         <com.nsline22.UniStart.TopBarFadeView
             android:id="@+id/topBarFade"
             android:layout_width="match_parent"
-            android:layout_height="28dp"
+            android:layout_height="16dp"
             android:layout_gravity="top"
             android:clickable="false"
             android:focusable="false"

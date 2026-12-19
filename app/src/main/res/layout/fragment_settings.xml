@@ -331,7 +331,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="5dp"
-                                android:text="@string/beta" />
+                                android:text="@string/soon" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -402,7 +402,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"
-                                android:text="@string/beta" />
+                                android:text="@string/soon" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -753,7 +753,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     app:fontFamily="@font/roboto_medium"
-                    android:text="UniStart v4.9"
+                    android:text="UniStart v4.10"
                     android:textColor="?attr/usLabel"
                     android:textSize="12sp" />
 

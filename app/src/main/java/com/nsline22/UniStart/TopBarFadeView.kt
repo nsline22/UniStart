@@ -44,8 +44,12 @@ class TopBarFadeView @JvmOverloads constructor(
             0f,
             0f,
             h.toFloat(),
-            Color.argb(46, 0, 0, 0),
-            Color.TRANSPARENT,
+            intArrayOf(
+                Color.argb(18, 0, 0, 0),
+                Color.argb(5, 0, 0, 0),
+                Color.TRANSPARENT
+            ),
+            floatArrayOf(0f, 0.45f, 1f),
             Shader.TileMode.CLAMP
         )
     }

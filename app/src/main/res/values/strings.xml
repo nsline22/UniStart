@@ -49,15 +49,14 @@
     <string name="configure_startup_sub">Configure enabled options like ignition at startup</string>
     <string name="calibrate_fuel">Calibrate fuel level</string>
     <string name="calibrate_fuel_sub">Calibration fuel level</string>
-    <string name="beta">BETA</string>
-    <string name="cards">Cards</string>
+        <string name="cards">Cards</string>
     <string name="list_cards">List Cards</string>
     <string name="list_cards_sub">View all stored cards</string>
     <string name="add_card">Add Card</string>
     <string name="add_card_sub">Add new card to device</string>
     <string name="system">System</string>
     <string name="reset_settings">Reset Settings</string>
-    <string name="reset_settings_sub">Factory reset device</string>
+    <string name="reset_settings_sub">Reset app settings and onboarding</string>
     <string name="about">About</string>
 
     <!-- Theme / appearance -->
